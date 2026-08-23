@@ -1,0 +1,9 @@
+{
+    "parent": "sophisticatedbackpacks:block/backpack_base",
+	"textures": {
+		"particle": "militarybackpack:block/snow/backpack_cloth",
+		"cloth": "militarybackpack:block/snow/backpack_cloth",
+		"border": "militarybackpack:block/snow/backpack_border",
+		"clips": "militarybackpack:block/snow/leather_clips"
+	}
+}

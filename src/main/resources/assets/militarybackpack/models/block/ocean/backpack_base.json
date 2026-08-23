@@ -1,0 +1,9 @@
+{
+    "parent": "sophisticatedbackpacks:block/backpack_base",
+	"textures": {
+		"particle": "militarybackpack:block/ocean/backpack_cloth",
+		"cloth": "militarybackpack:block/ocean/backpack_cloth",
+		"border": "militarybackpack:block/ocean/backpack_border",
+		"clips": "militarybackpack:block/ocean/leather_clips"
+	}
+}

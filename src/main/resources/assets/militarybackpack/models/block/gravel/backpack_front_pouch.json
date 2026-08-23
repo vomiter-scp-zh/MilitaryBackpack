@@ -1,0 +1,9 @@
+{
+  "parent": "sophisticatedbackpacks:block/backpack_front_pouch",
+  "textures": {
+		"particle": "militarybackpack:block/gravel/backpack_cloth",
+		"cloth": "militarybackpack:block/gravel/backpack_cloth",
+		"border": "militarybackpack:block/gravel/backpack_border",
+		"clips": "militarybackpack:block/gravel/leather_clips"
+	}
+}
