@@ -1,0 +1,8 @@
+{
+  "parent": "sophisticatedbackpacks:block/backpack_straps",
+  "textures": {
+		"particle": "militarybackpack:block/jungle/backpack_cloth",
+		"cloth": "militarybackpack:block/jungle/backpack_cloth",
+		"border": "militarybackpack:block/jungle/backpack_border"
+	}
+}

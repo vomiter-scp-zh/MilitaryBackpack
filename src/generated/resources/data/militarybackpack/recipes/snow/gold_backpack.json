@@ -1,0 +1,14 @@
+{
+  "type": "militarybackpack:camouflage_backpack",
+  "backpack": {
+    "item": "sophisticatedbackpacks:gold_backpack"
+  },
+  "camouflage": "snow",
+  "camouflage_ingredient": {
+    "tag": "militarybackpack:snow_camouflage_ingredients"
+  },
+  "result": {
+    "item": "sophisticatedbackpacks:gold_backpack",
+    "nbt": "{\"militarybackpack:camouflage\":\"SNOW\"}"
+  }
+}

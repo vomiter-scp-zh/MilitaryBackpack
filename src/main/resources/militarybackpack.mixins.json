@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.vomiter.militarybackpack.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "militarybackpack.refmap.json",
+  "mixins": [
+    "BackpackItemMixin"
+  ],
+  "client": [
+    "BackpackBackedModelAccessor",
+    "BackpackBakedModelMixin",
+    "BackpackBlockEntityRendererMixin",
+    "BackpackDynamicModelMixin",
+    "BackpackOverrideMixin",
+    "BackpackDynamicModelLoaderAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

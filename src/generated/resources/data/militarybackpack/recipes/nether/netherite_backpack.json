@@ -1,0 +1,14 @@
+{
+  "type": "militarybackpack:camouflage_backpack",
+  "backpack": {
+    "item": "sophisticatedbackpacks:netherite_backpack"
+  },
+  "camouflage": "nether",
+  "camouflage_ingredient": {
+    "tag": "militarybackpack:nether_camouflage_ingredients"
+  },
+  "result": {
+    "item": "sophisticatedbackpacks:netherite_backpack",
+    "nbt": "{\"militarybackpack:camouflage\":\"NETHER\"}"
+  }
+}

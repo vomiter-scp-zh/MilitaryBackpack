@@ -1,0 +1,14 @@
+{
+  "type": "militarybackpack:camouflage_backpack",
+  "backpack": {
+    "item": "sophisticatedbackpacks:copper_backpack"
+  },
+  "camouflage": "ocean",
+  "camouflage_ingredient": {
+    "tag": "militarybackpack:ocean_camouflage_ingredients"
+  },
+  "result": {
+    "item": "sophisticatedbackpacks:copper_backpack",
+    "nbt": "{\"militarybackpack:camouflage\":\"OCEAN\"}"
+  }
+}
