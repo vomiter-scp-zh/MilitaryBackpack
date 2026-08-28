@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:yellow_dye"
+    },
+    "b": {
+      "item": "minecraft:sand"
+    },
+    "c": {
+      "item": "minecraft:sand"
+    },
+    "l": {
+      "tag": "forge:leather"
+    },
+    "s": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "pattern": [
+    " a ",
+    "blc",
+    " s "
+  ],
+  "result": {
+    "item": "militarybackpack:sand_camouflage"
+  },
+  "show_notification": true
+}
