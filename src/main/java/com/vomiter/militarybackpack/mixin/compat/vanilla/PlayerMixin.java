@@ -38,7 +38,7 @@ public class PlayerMixin {
                 ITrackedContentsItemHandler inventory
                         = backpackWrapper.getInventoryForUpgradeProcessing();
                 if (JEGCompat.isGunIncreaseMagAmmo.get()){
-                    JEGCompat.backpackAmmoContext.set(inventory);
+                    AmmoUpgradeWrapper.backpackAmmoContext.set(inventory);
                 }
 
                 for (int slot = 0; slot < inventory.getSlots(); slot++) {

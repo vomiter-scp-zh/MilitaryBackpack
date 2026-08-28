@@ -1,7 +1,6 @@
 package com.vomiter.militarybackpack.common.upgrade;
 
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedbackpacks.api.CapabilityBackpackWrapper;
@@ -26,6 +25,7 @@ public class AmmoUpgradeWrapper
         extends UpgradeWrapperBase<AmmoUpgradeWrapper, AmmoUpgradeItem>
         implements IFilteredUpgrade {
 
+    public static ThreadLocal<ITrackedContentsItemHandler> backpackAmmoContext = new ThreadLocal<>();
     private final FilterLogic filterLogic;
 
     public AmmoUpgradeWrapper(IStorageWrapper storageWrapper, ItemStack upgrade, Consumer<ItemStack> saveHandler) {

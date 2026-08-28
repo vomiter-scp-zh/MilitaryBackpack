@@ -3,7 +3,7 @@ package com.vomiter.militarybackpack.mixin.compat.vanilla;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.vomiter.militarybackpack.common.upgrade.AmmoInBackpackItem;
-import com.vomiter.militarybackpack.compat.JEGCompat;
+import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeWrapper;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ public class CrossbowMixin {
     private static ItemStack militarybackpack$shrink(ItemStack instance, int p_41775_, Operation<ItemStack> original){
         if ((Object)instance instanceof AmmoInBackpackItem backpackItem){
             if(backpackItem.militarybackpack$getMark()){
-                Optional.ofNullable(JEGCompat.backpackAmmoContext.get()).ifPresent(inv -> {
+                Optional.ofNullable(AmmoUpgradeWrapper.backpackAmmoContext.get()).ifPresent(inv -> {
                     var item = inv.extractItem(instance, false);
                     original.call(item, p_41775_);
                     inv.insertItem(item, false);

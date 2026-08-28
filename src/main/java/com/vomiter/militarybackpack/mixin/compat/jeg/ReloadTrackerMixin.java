@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.vomiter.militarybackpack.common.upgrade.AmmoInBackpackItem;
+import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeWrapper;
 import com.vomiter.militarybackpack.compat.JEGCompat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +24,7 @@ public class ReloadTrackerMixin {
             original.call(player, gun);
         } finally {
             JEGCompat.isGunIncreaseMagAmmo.remove();
-            JEGCompat.backpackAmmoContext.remove();
+            AmmoUpgradeWrapper.backpackAmmoContext.remove();
         }
 
     }
@@ -35,7 +36,7 @@ public class ReloadTrackerMixin {
             original.call(player);
         } finally {
             JEGCompat.isGunIncreaseMagAmmo.remove();
-            JEGCompat.backpackAmmoContext.remove();
+            AmmoUpgradeWrapper.backpackAmmoContext.remove();
         }
     }
 
@@ -46,7 +47,7 @@ public class ReloadTrackerMixin {
     private static void militarybackpack$shrink(ItemStack instance, int p_41775_, Operation<Void> original){
         if ((Object)instance instanceof AmmoInBackpackItem backpackItem){
             if(backpackItem.militarybackpack$getMark()){
-                Optional.ofNullable(JEGCompat.backpackAmmoContext.get()).ifPresent(inv -> {
+                Optional.ofNullable(AmmoUpgradeWrapper.backpackAmmoContext.get()).ifPresent(inv -> {
                     var item = inv.extractItem(instance, false);
                     original.call(item, p_41775_);
                     inv.insertItem(item, false);

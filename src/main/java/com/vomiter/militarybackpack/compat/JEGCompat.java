@@ -19,8 +19,6 @@ public class JEGCompat {
     public static ThreadLocal<Boolean> isJEGRenderingGUI = ThreadLocal.withInitial(() -> false);
     public static ThreadLocal<Boolean> isGunIncreaseMagAmmo = ThreadLocal.withInitial(() -> false);
 
-    public static ThreadLocal<ITrackedContentsItemHandler> backpackAmmoContext = new ThreadLocal<>();
-
     public static ItemStack[] findAmmoStack(Player player, ResourceLocation id, List<ItemStack> originalStacks){
         if (player.level().isClientSide) {
             AmmoUpgradeWrapper.requestBackpackSync(player);
@@ -37,7 +35,7 @@ public class JEGCompat {
                 ITrackedContentsItemHandler inventory
                         = backpackWrapper.getInventoryForUpgradeProcessing();
                 if (JEGCompat.isGunIncreaseMagAmmo.get()){
-                    JEGCompat.backpackAmmoContext.set(inventory);
+                    AmmoUpgradeWrapper.backpackAmmoContext.set(inventory);
                 }
                 for (int slot = 0; slot < inventory.getSlots(); slot++) {
                     ItemStack stack = inventory.getStackInSlot(slot);
@@ -89,7 +87,7 @@ public class JEGCompat {
                 ITrackedContentsItemHandler inventory
                         = backpackWrapper.getInventoryForUpgradeProcessing();
                 if (JEGCompat.isGunIncreaseMagAmmo.get()){
-                    JEGCompat.backpackAmmoContext.set(inventory);
+                    AmmoUpgradeWrapper.backpackAmmoContext.set(inventory);
                 }
 
                 for (int slot = 0; slot < inventory.getSlots(); slot++) {
