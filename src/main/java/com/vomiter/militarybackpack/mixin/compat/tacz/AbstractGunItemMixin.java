@@ -51,13 +51,6 @@ public abstract class AbstractGunItemMixin implements IGun {
                         (ammoStack) -> TACZCompat.isCompatible(gunItem, ammoStack),
                         (ammoStack, requestedAmount) -> TACZCompat.consumeAmmo(ammoStack, requestedAmount, true)
                 );
-                MilitaryBackpack.LOGGER.info(
-                        "[TACZ] method=canReload side={} player={} original={} backpack={}",
-                        player.level().isClientSide ? "CLIENT" : "SERVER",
-                        player.getScoreboardName(),
-                        cir.getReturnValue(),
-                        backpackAvailable
-                );
                 if (backpackAvailable > 0) cir.setReturnValue(true);
             }
         }
@@ -90,13 +83,6 @@ public abstract class AbstractGunItemMixin implements IGun {
                         1,
                         (ammoStack) -> TACZCompat.isCompatible(gunItem, ammoStack),
                         (ammoStack, requestedAmount) -> TACZCompat.consumeAmmo(ammoStack, requestedAmount, true)
-                );
-                MilitaryBackpack.LOGGER.info(
-                        "[TACZ] method=hasInventoryAmmo side={} player={} original={} backpack={}",
-                        player.level().isClientSide ? "CLIENT" : "SERVER",
-                        player.getScoreboardName(),
-                        cir.getReturnValue(),
-                        backpackAvailable
                 );
                 if (backpackAvailable > 0) cir.setReturnValue(true);
             }

@@ -65,15 +65,12 @@ public abstract class StonecutterMixin extends AbstractContainerMenu {
         if (p_40157_ instanceof ClearCamouflageStonecuttingRecipe){
             if (input.getItem() instanceof BackpackItem && CamouflageUtil.get(input).isPresent()){
                 var camouflage = CamouflageUtil.get(input).get();
-                MilitaryBackpack.LOGGER.info("CAMOUFLAGE = {}", camouflage);
                 var item = ModItems.CAMOUFLAGES.get(camouflage).get().getDefaultInstance();
-                MilitaryBackpack.LOGGER.info("ITEM = {}", item);
                 ClearCamouflageStonecuttingRecipe.awardsMap.put(player.getUUID(), item);
                 //ModNetwork.CHANNEL.sendToServer(new ModNetwork.ExtraAward(player.getUUID(), item));
                 return;
             }
         } else{
-            MilitaryBackpack.LOGGER.info("CLEARED");
             ClearCamouflageStonecuttingRecipe.awardsMap.remove(player.getUUID());
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.ExtraAward(player.getUUID(), ItemStack.EMPTY));
         }

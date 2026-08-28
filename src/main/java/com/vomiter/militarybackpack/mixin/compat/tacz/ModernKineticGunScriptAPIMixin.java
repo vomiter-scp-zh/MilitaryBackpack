@@ -43,13 +43,6 @@ public abstract class ModernKineticGunScriptAPIMixin {
                     (ammoStack) -> TACZCompat.isCompatible(itemStack, ammoStack),
                     (ammoStack, requestedAmount) -> TACZCompat.consumeAmmo(ammoStack, requestedAmount, false)
             );
-            MilitaryBackpack.LOGGER.info(
-                    "[TACZ] method=consume side={} needed={} vanilla={} backpack={}",
-                    player.level().isClientSide ? "CLIENT" : "SERVER",
-                    neededAmount,
-                    cir.getReturnValue(),
-                    backpackAvailable
-            );
             if(backpackAvailable > 0){
                 cir.setReturnValue(cir.getReturnValue() + backpackAvailable);
             }
@@ -75,13 +68,6 @@ public abstract class ModernKineticGunScriptAPIMixin {
                     1,
                     (ammoStack) -> TACZCompat.isCompatible(itemStack, ammoStack),
                     (ammoStack, requestedAmount) -> TACZCompat.consumeAmmo(ammoStack, requestedAmount, true)
-            );
-            MilitaryBackpack.LOGGER.info(
-                    "[TACZ] method=hasAmmoToConsume side={} needed={} vanilla={} backpack={}",
-                    player.level().isClientSide ? "CLIENT" : "SERVER",
-                    "inventory feed",
-                    cir.getReturnValue(),
-                    backpackAvailable
             );
             if (backpackAvailable > 0) cir.setReturnValue(true);
         }

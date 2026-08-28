@@ -67,19 +67,26 @@ public class CamouflageBackpackRecipe extends ShapelessRecipe {
         return ingredients;
     }
 
+    private ItemStack findBackpack(CraftingContainer container) {
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            ItemStack stack = container.getItem(slot);
+
+            if (stack.getItem() instanceof BackpackItem
+                    && backpackIngredient.test(stack)) {
+                return stack;
+            }
+        }
+
+        return ItemStack.EMPTY;
+    }
+
     @Override
     public boolean matches(
             @NotNull CraftingContainer container,
             @NotNull Level level
     ) {
-        if (!super.matches(container, level)) {
-            return false;
-        }
-
-        ItemStack backpackStack = container.getItem(BACKPACK_SLOT);
-
-        return backpackIngredient.test(backpackStack)
-                && backpackStack.getItem() instanceof BackpackItem;
+        return super.matches(container, level)
+                && !findBackpack(container).isEmpty();
     }
 
     @Override
@@ -87,13 +94,14 @@ public class CamouflageBackpackRecipe extends ShapelessRecipe {
             CraftingContainer container,
             @NotNull RegistryAccess registryAccess
     ) {
-        ItemStack backpackStack = container.getItem(BACKPACK_SLOT);
-        ItemStack output = recipeResult.copy();
+        ItemStack backpackStack = findBackpack(container);
 
-        if (backpackStack.hasTag()) {
-            output.getOrCreateTag().merge(backpackStack.getTag().copy());
+        if (backpackStack.isEmpty()) {
+            return ItemStack.EMPTY;
         }
 
+        ItemStack output = backpackStack.copy();
+        output.setCount(1);
         CamouflageUtil.set(output, camouflage);
         return output;
     }

@@ -27,9 +27,6 @@ public abstract class StonecutterSlotMixin {
     @Inject(method = "onTake", at = @At("HEAD"))
     private void militarybackpack$take(Player player, ItemStack p_150646_, CallbackInfo ci){
         if(this.container instanceof ClearCamouflageStonecuttingRecipe.StonecutterResultSlot resultSlot && resultSlot.militarybackpack$mark()){
-            var award = ClearCamouflageStonecuttingRecipe.awardsMap.get(player.getUUID());
-            MilitaryBackpack.LOGGER.info("award = {}", award);
-            MilitaryBackpack.LOGGER.info("map ={}", ClearCamouflageStonecuttingRecipe.awardsMap);
             if(!player.level().isClientSide()){
                 Optional.ofNullable(ClearCamouflageStonecuttingRecipe.awardsMap.get(player.getUUID()))
                         .ifPresent(player::addItem);
