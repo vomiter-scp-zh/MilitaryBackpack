@@ -14255,3 +14255,5 @@
 /src/generated/resources/.cache/9fb1092f32d4fcbf9e061ffd718d4ec689c6c95e
 /src/generated/resources/.cache/29584e751be7ce0dd93aba8e937eae1c1d9828b2
 /.gradle/
+/build/
+/src/.idea/
