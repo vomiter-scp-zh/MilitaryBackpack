@@ -3,7 +3,7 @@ package com.vomiter.militarybackpack.mixin;
 import com.google.common.collect.ImmutableMap;
 import com.vomiter.militarybackpack.client.BackpackModelsExtension;
 import com.vomiter.militarybackpack.client.BakedMilitaryBackpackModels;
-import com.vomiter.militarybackpack.common.Camouflage;
+import com.vomiter.militarybackpack.common.camouflage.Camouflage;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemTransforms;

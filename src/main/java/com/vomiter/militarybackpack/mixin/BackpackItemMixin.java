@@ -1,6 +1,6 @@
 package com.vomiter.militarybackpack.mixin;
 
-import com.vomiter.militarybackpack.common.Camouflage;
+import com.vomiter.militarybackpack.common.camouflage.Camouflage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;

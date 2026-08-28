@@ -1,15 +1,15 @@
 package com.vomiter.militarybackpack.data;
 
 import com.vomiter.militarybackpack.MilitaryBackpack;
-import com.vomiter.militarybackpack.common.Camouflage;
-import com.vomiter.militarybackpack.common.CamouflageUtil;
+import com.vomiter.militarybackpack.common.camouflage.Camouflage;
+import com.vomiter.militarybackpack.common.camouflage.CamouflageUtil;
+import com.vomiter.militarybackpack.common.registry.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -18,7 +18,6 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.data.event.GatherDataEvent;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 public class ModTagProviders {
@@ -66,19 +65,7 @@ public class ModTagProviders {
         protected void addTags(HolderLookup.@NotNull Provider p_256380_) {
             for (Camouflage camouflage : Camouflage.values()) {
                 var camouflageTag = tag(CamouflageUtil.getItemTag(camouflage));
-                if(camouflage == Camouflage.SNOW){
-                    camouflageTag.add(Items.SNOW);
-                } else if(camouflage == Camouflage.JUNGLE){
-                    camouflageTag.addTag(net.minecraft.tags.ItemTags.SAPLINGS);
-                } else if (camouflage == Camouflage.NETHER) {
-                    camouflageTag.add(Items.NETHERRACK);
-                } else if (camouflage == Camouflage.SAND) {
-                    camouflageTag.addTag(net.minecraft.tags.ItemTags.SAND);
-                } else if (camouflage == Camouflage.GRAVEL) {
-                    camouflageTag.add(Items.GRAVEL);
-                } else if (camouflage == Camouflage.OCEAN){
-                    camouflageTag.add(Items.PRISMARINE_SHARD);
-                }
+                camouflageTag.add(ModItems.CAMOUFLAGES.get(camouflage).get());
             }
         }
     }

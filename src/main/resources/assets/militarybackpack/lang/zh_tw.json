@@ -1,0 +1,15 @@
+{
+  "itemGroup.militarybackpack": "精妙戰術背包",
+
+  "item.militarybackpack.jungle_camouflage": "叢林迷彩",
+  "item.militarybackpack.sand_camouflage": "沙漠迷彩",
+  "item.militarybackpack.gravel_camouflage": "礫石迷彩",
+  "item.militarybackpack.snow_camouflage": "雪地迷彩",
+  "item.militarybackpack.ocean_camouflage": "海洋迷彩",
+  "item.militarybackpack.nether_camouflage": "地獄迷彩",
+  "item.militarybackpack.ammo_reload_upgrade": "彈藥裝填升級",
+  "item.militarybackpack.ammo_reload_upgrade.tooltip": "讓支援的武器使用此背包內的相容彈藥\n可用篩選器限制能夠使用的彈藥",
+
+  "gui.militarybackpack.upgrade.custom_filter": "彈藥篩選器",
+  "gui.militarybackpack.upgrade.custom_filter.tooltip": "彈藥裝填升級設定"
+}

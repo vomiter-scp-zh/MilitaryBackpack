@@ -1,13 +1,12 @@
-package com.vomiter.militarybackpack.common;
+package com.vomiter.militarybackpack.common.camouflage;
 
 import com.google.gson.JsonObject;
-import com.vomiter.militarybackpack.common.CamouflageUtil;
 import com.vomiter.militarybackpack.common.registry.ModRecipeSerializers;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -17,12 +16,20 @@ import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
 import org.jetbrains.annotations.NotNull;
 
-public class ClearCamouflageStonecuttingRecipe
-        extends StonecutterRecipe {
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
-    public ClearCamouflageStonecuttingRecipe(
-            ResourceLocation recipeId
-    ) {
+public class ClearCamouflageStonecuttingRecipe extends StonecutterRecipe {
+
+    public static Map<UUID, ItemStack> awardsMap = new HashMap<>();
+
+    public interface StonecutterResultSlot{
+        boolean militarybackpack$mark();
+        void militarybackpack$mark(boolean b);
+    }
+
+    public ClearCamouflageStonecuttingRecipe(ResourceLocation recipeId) {
         super(
                 recipeId,
                 "",

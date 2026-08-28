@@ -3,17 +3,34 @@
   "minVersion": "0.8",
   "package": "com.vomiter.militarybackpack.mixin",
   "compatibilityLevel": "JAVA_8",
-  "refmap": "militarybackpack.refmap.json",
+  "refmap": "militarybackpack.mixins.refmap.json",
   "mixins": [
-    "BackpackItemMixin"
+    "BackpackItemMixin",
+    "compat.jeg.GunMixin",
+    "compat.jeg.ItemStackMixin",
+    "compat.jeg.ReloadTrackerMixin",
+    "compat.tacz.AbstractGunItemMixin",
+    "compat.tacz.LivingEntityReloadMixin",
+    "compat.tacz.ModernKineticGunScriptAPIMixin",
+    "compat.vanilla.BowMixin",
+    "compat.vanilla.CrossbowMixin",
+    "compat.vanilla.PlayerMixin",
+    "compat.vic.GunItemMixin",
+    "stonecutter.StonecutterMixin",
+    "stonecutter.StonecutterResultMixin",
+    "stonecutter.StonecutterSlotMixin"
   ],
   "client": [
     "BackpackBackedModelAccessor",
     "BackpackBakedModelMixin",
     "BackpackBlockEntityRendererMixin",
+    "BackpackDynamicModelLoaderAccessor",
     "BackpackDynamicModelMixin",
     "BackpackOverrideMixin",
-    "BackpackDynamicModelLoaderAccessor"
+    "compat.BackpackContentsMessageMixin",
+    "compat.jeg.GuiRendererMixin",
+    "compat.tacz.GunHudOverlayMixin",
+    "compat.tacz.LocalPlayerShootMixin"
   ],
   "injectors": {
     "defaultRequire": 1

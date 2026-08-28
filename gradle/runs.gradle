@@ -44,3 +44,6 @@ minecraft {
         }
     }
 }
+tasks.named('runServer', JavaExec) {
+    standardInput = System.in
+}

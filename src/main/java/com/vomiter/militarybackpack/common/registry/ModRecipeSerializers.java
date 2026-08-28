@@ -1,8 +1,8 @@
 package com.vomiter.militarybackpack.common.registry;
 
 import com.vomiter.militarybackpack.MilitaryBackpack;
-import com.vomiter.militarybackpack.common.CamouflageBackpackRecipe;
-import com.vomiter.militarybackpack.common.ClearCamouflageStonecuttingRecipe;
+import com.vomiter.militarybackpack.common.camouflage.CamouflageBackpackRecipe;
+import com.vomiter.militarybackpack.common.camouflage.ClearCamouflageStonecuttingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;

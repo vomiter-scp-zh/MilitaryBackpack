@@ -1,4 +1,4 @@
-package com.vomiter.militarybackpack.common;
+package com.vomiter.militarybackpack.common.camouflage;
 
 import com.vomiter.militarybackpack.MilitaryBackpack;
 import net.minecraft.nbt.Tag;

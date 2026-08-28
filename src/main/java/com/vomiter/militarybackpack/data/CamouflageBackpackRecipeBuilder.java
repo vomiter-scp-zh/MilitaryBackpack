@@ -1,7 +1,7 @@
 package com.vomiter.militarybackpack.data;
 
 import com.google.gson.JsonObject;
-import com.vomiter.militarybackpack.common.Camouflage;
+import com.vomiter.militarybackpack.common.camouflage.Camouflage;
 import com.vomiter.militarybackpack.common.registry.ModRecipeSerializers;
 import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,8 +15,6 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.function.Consumer;
 
 public class CamouflageBackpackRecipeBuilder
@@ -114,12 +112,7 @@ public class CamouflageBackpackRecipeBuilder
 
             JsonObject resultJson = new JsonObject();
 
-            resultJson.addProperty(
-                    "item",
-                    BuiltInRegistries.ITEM
-                            .getKey(result.getItem())
-                            .toString()
-            );
+            resultJson.addProperty("item", BuiltInRegistries.ITEM.getKey(result.getItem()).toString());
 
             if (result.getCount() != 1) {
                 resultJson.addProperty(

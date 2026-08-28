@@ -3,7 +3,7 @@ package com.vomiter.militarybackpack.mixin;
 import com.mojang.datafixers.util.Either;
 import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.client.BakedMilitaryBackpackModels;
-import com.vomiter.militarybackpack.common.Camouflage;
+import com.vomiter.militarybackpack.common.camouflage.Camouflage;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;

@@ -1,0 +1,200 @@
+package com.vomiter.militarybackpack.common.upgrade;
+
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.p3pp3rf1y.sophisticatedbackpacks.api.CapabilityBackpackWrapper;
+import net.p3pp3rf1y.sophisticatedbackpacks.network.RequestBackpackInventoryContentsMessage;
+import net.p3pp3rf1y.sophisticatedbackpacks.network.SBPPacketHandler;
+import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
+import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
+import net.p3pp3rf1y.sophisticatedcore.inventory.ITrackedContentsItemHandler;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogic;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.IFilteredUpgrade;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
+import net.p3pp3rf1y.sophisticatedcore.util.InventoryHelper;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+
+public class AmmoUpgradeWrapper
+        extends UpgradeWrapperBase<AmmoUpgradeWrapper, AmmoUpgradeItem>
+        implements IFilteredUpgrade {
+
+    private final FilterLogic filterLogic;
+
+    public AmmoUpgradeWrapper(IStorageWrapper storageWrapper, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
+        super(storageWrapper, upgrade, saveHandler);
+
+        filterLogic = new FilterLogic(upgrade, saveHandler, upgradeItem.getFilterSlotCount());
+        filterLogic.setAllowByDefault(true);
+        filterLogic.setEmptyAllowListMatchesEverything();
+    }
+
+    @Override
+    public @NotNull FilterLogic getFilterLogic() {
+        return filterLogic;
+    }
+
+
+
+    public List<ItemStack> getMatchingStacks() {
+        ITrackedContentsItemHandler inventory =
+                storageWrapper.getInventoryForUpgradeProcessing();
+
+        List<ItemStack> result = new ArrayList<>();
+
+        InventoryHelper.iterate(inventory, (slot, stack) -> {
+            if (!stack.isEmpty() && filterLogic.matchesFilter(stack)) {
+                result.add(stack.copy());
+            }
+        });
+
+        return result;
+    }
+
+    @FunctionalInterface
+    public interface AmmoCompatible{
+        boolean isCompatible(ItemStack stack);
+    }
+    @FunctionalInterface
+    public interface ConsumeAmmo{
+        int consume(ItemStack ammoStack, int requestedAmount);
+    }
+
+    /**
+     *
+     * @return Processed (Consumed) ammo count
+     */
+    public static int processBackpackAmmo(
+            Player player,
+            int amountLimit,
+            boolean simulate,
+            AmmoCompatible ammoCompatible
+    ) {
+        return processBackpackAmmo(player, amountLimit, ammoCompatible, ((ammoStack, requestedAmount) -> {
+            if (simulate){
+                return Math.min(requestedAmount, ammoStack.getCount());
+            } else {
+                int originalCount = ammoStack.getCount();
+                ammoStack.shrink(requestedAmount);
+                return Math.min(requestedAmount, originalCount);
+            }
+        }));
+    }
+
+    /**
+     *
+     * @return Processed (Consumed) ammo count
+     */
+    public static int processBackpackAmmo(
+        Player player,
+        int amountLimit,
+        AmmoCompatible ammoCompatible,
+        ConsumeAmmo consumeAmmo
+    ) {
+        if (amountLimit <= 0) { return 0; }
+
+        AtomicInteger remaining = new AtomicInteger(amountLimit);
+        AtomicInteger processed = new AtomicInteger();
+
+        PlayerInventoryProvider.get().runOnBackpacks(player, (backpack, inventoryName, identifier, backpackSlot) ->
+            backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance()).map(backpackWrapper -> {
+                List<AmmoUpgradeWrapper> upgrades = backpackWrapper.getUpgradeHandler().getTypeWrappers(AmmoUpgradeItem.TYPE);
+
+                if (upgrades.isEmpty()) {
+                    return false;
+                }
+
+                ITrackedContentsItemHandler inventory
+                        = backpackWrapper.getInventoryForUpgradeProcessing();
+                for (int slot = 0; slot < inventory.getSlots() && remaining.get() > 0; slot++) {
+                    ItemStack stack = inventory.getStackInSlot(slot);
+
+                    if (stack.isEmpty()) {
+                        continue;
+                    }
+
+                    boolean matchesUpgradeFilter = upgrades.stream().anyMatch(
+                            upgrade -> upgrade.getFilterLogic()
+                                    .matchesFilter(stack)
+                    );
+
+                    if (!matchesUpgradeFilter) {
+                        continue;
+                    }
+
+                    if (!ammoCompatible.isCompatible(stack)) {
+                        continue;
+                    }
+
+
+                    ItemStack stackToProcess = inventory.extractItem(stack, true);
+                    int processedAmount = consumeAmmo.consume(stackToProcess, remaining.get());
+                    if (ItemStack.isSameItemSameTags(stackToProcess, stack) && stackToProcess.getCount() == stack.getCount()){
+                        //pass
+                    } else {
+                        inventory.extractItem(stack, false);
+                        inventory.insertItem(slot, stackToProcess, false);
+                    }
+
+
+                    if (processedAmount <= 0) {
+                        continue;
+                    }
+
+                    processed.addAndGet(processedAmount);
+                    remaining.addAndGet(-processedAmount);
+                }
+
+                return remaining.get() <= 0;
+            })
+            .orElse(false)
+        );
+
+        return processed.get();
+    }
+
+    public static ThreadLocal<Player> playerThreadLocal = new ThreadLocal<>();
+
+    public static long lastRequestTime = -1;
+    public static void requestBackpackSync() {
+        Optional.ofNullable(playerThreadLocal.get()).ifPresent(AmmoUpgradeWrapper::requestBackpackSync);
+    }
+
+    public static void requestBackpackSync(Player player) {
+        if (!player.level().isClientSide) {
+            return;
+        }
+
+        long now = Util.getMillis();
+
+        if (lastRequestTime >= 0 && now - lastRequestTime < 1000L) {
+            return;
+        }
+
+        lastRequestTime = now;
+
+        PlayerInventoryProvider.get().runOnBackpacks(
+            player,
+            (backpack, inventoryName, identifier, slot) -> {
+                backpack.getCapability(
+                    CapabilityBackpackWrapper.getCapabilityInstance()
+                ).ifPresent(wrapper ->
+                    wrapper.getContentsUuid().ifPresent(uuid ->
+                        SBPPacketHandler.INSTANCE.sendToServer(
+                            new RequestBackpackInventoryContentsMessage(uuid)
+                        )
+                    )
+                );
+
+                return false;
+            }
+        );
+    }
+}

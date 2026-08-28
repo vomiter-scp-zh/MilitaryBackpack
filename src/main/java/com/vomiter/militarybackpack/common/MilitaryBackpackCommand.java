@@ -4,8 +4,8 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.vomiter.militarybackpack.common.Camouflage;
-import com.vomiter.militarybackpack.common.CamouflageUtil;
+import com.vomiter.militarybackpack.common.camouflage.Camouflage;
+import com.vomiter.militarybackpack.common.camouflage.CamouflageUtil;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
@@ -47,29 +47,29 @@ public final class MilitaryBackpackCommand {
                                         )
                         )
                         .then(
-                                Commands.argument(
-                                                "camouflage",
-                                                StringArgumentType.word()
-                                        )
-                                        .suggests((context, builder) ->
-                                                SharedSuggestionProvider.suggest(
-                                                        Arrays.stream(Camouflage.values())
-                                                                .map(camouflage ->
-                                                                        camouflage.name()
-                                                                                .toLowerCase(Locale.ROOT)
-                                                                ),
-                                                        builder
-                                                )
-                                        )
-                                        .executes(context ->
-                                                setCamouflage(
-                                                        context.getSource()
-                                                                .getPlayerOrException(),
-                                                        StringArgumentType.getString(
-                                                                context,
-                                                                "camouflage"
+                                Commands.literal("set")
+                                        .requires(source -> source.hasPermission(2))
+                                        .then(
+                                                Commands.argument("camouflage", StringArgumentType.word())
+                                                        .suggests((context, builder) ->
+                                                                SharedSuggestionProvider.suggest(
+                                                                        Arrays.stream(Camouflage.values())
+                                                                                .map(camouflage ->
+                                                                                        camouflage.name()
+                                                                                                .toLowerCase(Locale.ROOT)
+                                                                                ),
+                                                                        builder
+                                                                )
                                                         )
-                                                )
+                                                        .executes(context ->
+                                                                setCamouflage(
+                                                                        context.getSource().getPlayerOrException(),
+                                                                        StringArgumentType.getString(
+                                                                                context,
+                                                                                "camouflage"
+                                                                        )
+                                                                )
+                                                        )
                                         )
                         )
         );

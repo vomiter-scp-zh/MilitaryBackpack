@@ -1,0 +1,48 @@
+package com.vomiter.militarybackpack.compat;
+
+import com.tacz.guns.api.item.IAmmo;
+import com.tacz.guns.api.item.IAmmoBox;
+import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeWrapper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+
+public class TACZCompat {
+
+    public static boolean isCompatible(ItemStack gun, ItemStack ammoStack){
+        if (ammoStack.getItem() instanceof IAmmo iAmmo){
+            return iAmmo.isAmmoOfGun(gun, ammoStack);
+        } else if (ammoStack.getItem() instanceof IAmmoBox iAmmoBox) {
+            return iAmmoBox.isAmmoBoxOfGun(gun, ammoStack);
+        }
+        return false;
+    }
+
+    public static int consumeAmmo(ItemStack ammoStack, int requestedAmount, boolean simulate){
+        try{
+            if (ammoStack.getItem() instanceof IAmmo){
+                if (simulate){
+                    return Math.min(requestedAmount, ammoStack.getCount());
+                } else {
+                    int taken = Math.min(requestedAmount, ammoStack.getCount());
+                    ammoStack.shrink(taken);
+                    return taken;
+                }
+            } else if (ammoStack.getItem() instanceof IAmmoBox ammoBox) {
+                int ammoCount = ammoBox.getAmmoCount(ammoStack);
+                if (simulate){
+                    return Math.min(requestedAmount, ammoCount);
+                } else {
+                    int taken = Math.min(requestedAmount, ammoCount);
+                    ammoBox.setAmmoCount(ammoStack, ammoCount - taken);
+                    return taken;
+                }
+
+            }
+            return 0;
+        }finally {
+            if (FMLEnvironment.dist.isClient()){
+                AmmoUpgradeWrapper.requestBackpackSync();
+            }
+        }
+    }
+}

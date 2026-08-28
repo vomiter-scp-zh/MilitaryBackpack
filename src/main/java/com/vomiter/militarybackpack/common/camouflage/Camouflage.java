@@ -1,4 +1,4 @@
-package com.vomiter.militarybackpack.common;
+package com.vomiter.militarybackpack.common.camouflage;
 
 import net.minecraft.world.item.ItemStack;
 

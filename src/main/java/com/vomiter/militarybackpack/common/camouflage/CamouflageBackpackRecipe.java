@@ -1,9 +1,7 @@
-package com.vomiter.militarybackpack.common;
+package com.vomiter.militarybackpack.common.camouflage;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.vomiter.militarybackpack.common.Camouflage;
-import com.vomiter.militarybackpack.common.CamouflageUtil;
 import com.vomiter.militarybackpack.common.registry.ModRecipeSerializers;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -12,10 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
@@ -23,10 +18,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 
-public class CamouflageBackpackRecipe extends ShapedRecipe {
+public class CamouflageBackpackRecipe extends ShapelessRecipe {
     public static final String CAMOUFLAGE_FIELD = "camouflage";
-    public static final String CAMOUFLAGE_INGREDIENT_FIELD =
-            "camouflage_ingredient";
+    public static final String CAMOUFLAGE_INGREDIENT_FIELD = "camouflage_ingredient";
     public static final String BACKPACK_FIELD = "backpack";
     public static final String RESULT_FIELD = "result";
 
@@ -48,13 +42,11 @@ public class CamouflageBackpackRecipe extends ShapedRecipe {
                 id,
                 "",
                 CraftingBookCategory.MISC,
-                3,
-                3,
+                result,
                 createIngredients(
                         camouflageIngredient,
                         backpackIngredient
-                ),
-                result
+                )
         );
 
         this.camouflage = camouflage;
@@ -68,26 +60,17 @@ public class CamouflageBackpackRecipe extends ShapedRecipe {
             Ingredient backpackIngredient
     ) {
         NonNullList<Ingredient> ingredients =
-                NonNullList.withSize(9, Ingredient.EMPTY);
+                NonNullList.withSize(2, Ingredient.EMPTY);
 
-        /*
-         * " C "
-         * "CBC"
-         * " C "
-         */
-        ingredients.set(1, camouflageIngredient);
-        ingredients.set(3, camouflageIngredient);
-        ingredients.set(4, backpackIngredient);
-        ingredients.set(5, camouflageIngredient);
-        ingredients.set(7, camouflageIngredient);
-
+        ingredients.set(0, camouflageIngredient);
+        ingredients.set(1, backpackIngredient);
         return ingredients;
     }
 
     @Override
     public boolean matches(
-            CraftingContainer container,
-            Level level
+            @NotNull CraftingContainer container,
+            @NotNull Level level
     ) {
         if (!super.matches(container, level)) {
             return false;
@@ -100,17 +83,15 @@ public class CamouflageBackpackRecipe extends ShapedRecipe {
     }
 
     @Override
-    public ItemStack assemble(
+    public @NotNull ItemStack assemble(
             CraftingContainer container,
-            RegistryAccess registryAccess
+            @NotNull RegistryAccess registryAccess
     ) {
         ItemStack backpackStack = container.getItem(BACKPACK_SLOT);
         ItemStack output = recipeResult.copy();
 
         if (backpackStack.hasTag()) {
-            output.getOrCreateTag().merge(
-                    backpackStack.getTag().copy()
-            );
+            output.getOrCreateTag().merge(backpackStack.getTag().copy());
         }
 
         CamouflageUtil.set(output, camouflage);
@@ -142,9 +123,9 @@ public class CamouflageBackpackRecipe extends ShapedRecipe {
             implements RecipeSerializer<CamouflageBackpackRecipe> {
 
         @Override
-        public CamouflageBackpackRecipe fromJson(
-                ResourceLocation recipeId,
-                JsonObject json
+        public @NotNull CamouflageBackpackRecipe fromJson(
+                @NotNull ResourceLocation recipeId,
+                @NotNull JsonObject json
         ) {
             String camouflageName = GsonHelper.getAsString(
                     json,
@@ -194,20 +175,13 @@ public class CamouflageBackpackRecipe extends ShapedRecipe {
 
         @Override
         public CamouflageBackpackRecipe fromNetwork(
-                ResourceLocation recipeId,
+                @NotNull ResourceLocation recipeId,
                 FriendlyByteBuf buffer
         ) {
-            Camouflage camouflage =
-                    buffer.readEnum(Camouflage.class);
-
-            Ingredient camouflageIngredient =
-                    Ingredient.fromNetwork(buffer);
-
-            Ingredient backpackIngredient =
-                    Ingredient.fromNetwork(buffer);
-
+            Camouflage camouflage = buffer.readEnum(Camouflage.class);
+            Ingredient camouflageIngredient = Ingredient.fromNetwork(buffer);
+            Ingredient backpackIngredient = Ingredient.fromNetwork(buffer);
             ItemStack result = buffer.readItem();
-
             return new CamouflageBackpackRecipe(
                     recipeId,
                     camouflage,

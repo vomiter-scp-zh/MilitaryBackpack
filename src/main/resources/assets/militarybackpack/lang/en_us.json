@@ -1,0 +1,14 @@
+{
+  "itemGroup.militarybackpack": "Sophisticated Tactical Backpacks",
+  "item.militarybackpack.jungle_camouflage": "Jungle Camouflage",
+  "item.militarybackpack.sand_camouflage": "Desert Camouflage",
+  "item.militarybackpack.gravel_camouflage": "Gravel Camouflage",
+  "item.militarybackpack.snow_camouflage": "Snow Camouflage",
+  "item.militarybackpack.ocean_camouflage": "Ocean Camouflage",
+  "item.militarybackpack.nether_camouflage": "Nether Camouflage",
+  "item.militarybackpack.ammo_reload_upgrade": "Ammo Reload Upgrade",
+  "item.militarybackpack.ammo_reload_upgrade.tooltip": "Allows supported weapons to use compatible ammunition stored in this backpack\nUse the filter to restrict which ammunition can be used",
+
+  "gui.militarybackpack.upgrade.custom_filter": "Ammo Filter",
+  "gui.militarybackpack.upgrade.custom_filter.tooltip": "Ammo Reload Upgrade Settings"
+}
