@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedbackpacks.api.CapabilityBackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
 import net.p3pp3rf1y.sophisticatedcore.inventory.ITrackedContentsItemHandler;
-import top.ribs.scguns.client.handler.ReloadHandler;
 import top.ribs.scguns.common.AmmoContext;
 import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.item.AmmoBoxItem;
@@ -38,7 +37,7 @@ public class SCGCompat {
 
     public static ThreadLocal<Boolean> isSCGRenderingGUI = ThreadLocal.withInitial(() -> false);
     public static ThreadLocal<Boolean> isGunIncreaseMagAmmo = ThreadLocal.withInitial(() -> false);
-    public static LinkedHashMap<ItemStack, ItemStack[]> ammoBoxContextSCG = new LinkedHashMap<>();
+    public static LinkedHashMap<Integer, ItemStack[]> ammoBoxContextSCG = new LinkedHashMap<>();
     //TODO: handle ammo box and ammo swap
 
     public static boolean isCompatible(ItemStack ammoStack, Item ammoItem){
@@ -63,12 +62,8 @@ public class SCGCompat {
 
     public static int handleAmmoBoxFinally(Item ammoItem, int requestedAmount, ReloadTrackerAccessor accessor){
         AtomicInteger remaining = new AtomicInteger(requestedAmount);
-        MilitaryBackpack.LOGGER.info("REMAINING = {}", remaining.get());
-        MilitaryBackpack.LOGGER.info("SCORCHED GUN AMMO BOX HANDLING");
         try{
-            ammoBoxContextSCG.forEach((ammoBox, ammoContent) -> {
-                MilitaryBackpack.LOGGER.info("AMMO BOX HASHCODE = {}", ammoBox.hashCode());
-                MilitaryBackpack.LOGGER.info("AMMO BOX BEFORE = {}", (Object) ammoContent);
+            ammoBoxContextSCG.forEach((ammoBoxSlot, ammoContent) -> {
                 boolean shouldUpdate = false;
                 for (ItemStack ammo : ammoContent) {
                     if (ammo.is(ammoItem) && remaining.get() > 0){
@@ -76,13 +71,13 @@ public class SCGCompat {
                         ammo.shrink(taken);
                         remaining.addAndGet(-taken);
                         shouldUpdate = true;
-                        if(taken > 0) MilitaryBackpack.LOGGER.info("AMMO TAKEN FROM BOX = {}", taken);
                     }
                 }
-                MilitaryBackpack.LOGGER.info("AMMO BOX AFTER = {}", (Object) ammoContent);
 
-                if (shouldUpdate){
-                    accessor.militarybackpack$updateAmmoPouchContents(ammoBox, Arrays.stream(ammoContent).toList());
+                if (shouldUpdate && AmmoUpgradeWrapper.backpackAmmoContext.get() != null){
+                    var boxItem = AmmoUpgradeWrapper.backpackAmmoContext.get().extractItem(ammoBoxSlot, 1, false);
+                    accessor.militarybackpack$updateAmmoPouchContents(boxItem, Arrays.stream(ammoContent).toList());
+                    AmmoUpgradeWrapper.backpackAmmoContext.get().insertItem(ammoBoxSlot, boxItem, false);
                 }
             });
             return remaining.get();
@@ -142,8 +137,7 @@ public class SCGCompat {
                             }
                         }
                         originalStacks.addAll(stacksInAmmoBox);
-                        MilitaryBackpack.LOGGER.info("AMMO BOX PUT {}", stack.hashCode());
-                        ammoBoxContextSCG.put(stack, AmmoBoxItem.getContents(stack).toArray(ItemStack[]::new));
+                        ammoBoxContextSCG.put(slot, AmmoBoxItem.getContents(stack).toArray(ItemStack[]::new));
                     }
                 }
 
@@ -164,14 +158,9 @@ public class SCGCompat {
             backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance()).map(backpackWrapper -> {
                 List<AmmoUpgradeWrapper> upgrades = backpackWrapper.getUpgradeHandler().getTypeWrappers(AmmoUpgradeItem.TYPE);
 
-                MilitaryBackpack.LOGGER.info("POINT A");
-
                 if (upgrades.isEmpty()) {
                     return false;
                 }
-
-
-                MilitaryBackpack.LOGGER.info("POINT B");
 
                 ITrackedContentsItemHandler inventory
                         = backpackWrapper.getInventoryForUpgradeProcessing();
@@ -179,16 +168,12 @@ public class SCGCompat {
                     AmmoUpgradeWrapper.backpackAmmoContext.set(inventory);
                 }
 
-                MilitaryBackpack.LOGGER.info("POINT B");
-
                 for (int slot = 0; slot < inventory.getSlots(); slot++) {
                     ItemStack stack = inventory.getStackInSlot(slot);
-                    MilitaryBackpack.LOGGER.info("STACK IN SLOT = {}", stack);
 
                     if (stack.isEmpty()) {
                         continue;
                     }
-                    MilitaryBackpack.LOGGER.info("POINT C");
 
                     boolean matchesUpgradeFilter = upgrades.stream().anyMatch(
                             upgrade -> upgrade.getFilterLogic()
@@ -198,7 +183,6 @@ public class SCGCompat {
                     if (!matchesUpgradeFilter) {
                         continue;
                     }
-                    MilitaryBackpack.LOGGER.info("POINT D");
 
                     if (Gun.isAmmo(stack, ammoItem)) {
                         if ((Object)stack instanceof AmmoInBackpackItem backpackItem){
@@ -222,8 +206,6 @@ public class SCGCompat {
             })
             .orElse(false)
         );
-        MilitaryBackpack.LOGGER.info("LOOKING FOR = {}", ammoItem);
-        MilitaryBackpack.LOGGER.info("FIND AMMO = {}", ammoStackAtomic.get());
         return new AmmoContext(ammoStackAtomic.get(), null);
     }
 
