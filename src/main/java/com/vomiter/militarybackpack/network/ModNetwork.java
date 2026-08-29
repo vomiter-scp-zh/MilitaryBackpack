@@ -1,8 +1,8 @@
 package com.vomiter.militarybackpack.network;
 
-import com.tacz.guns.api.item.IGun;
 import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.common.camouflage.ClearCamouflageStonecuttingRecipe;
+import com.vomiter.militarybackpack.compat.SCGCompat;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -25,6 +25,12 @@ public class ModNetwork {
             );
 
             int id = 0;
+            /*
+            CHANNEL.messageBuilder(SCGS2CSyncReminder.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                    .encoder(SCGS2CSyncReminder::encode)
+                    .decoder(SCGS2CSyncReminder::decode)
+                    .consumerMainThread(SCGS2CSyncReminder::handle)
+                    .add();
 
             /*
             CHANNEL.messageBuilder(ExtraAward.class, id++, NetworkDirection.PLAY_TO_SERVER)
@@ -36,6 +42,19 @@ public class ModNetwork {
 
              */
         });
+
+    }
+
+    public record SCGS2CSyncReminder(){
+        public static void encode(SCGS2CSyncReminder pkt, FriendlyByteBuf buf) {
+        }
+        public static SCGS2CSyncReminder decode(FriendlyByteBuf buf) {
+            return new SCGS2CSyncReminder();
+        }
+        public static void handle(SCGS2CSyncReminder pkt, Supplier<NetworkEvent.Context> ctx) {
+            //SCGCompat.shouldSync = true;
+            ctx.get().setPacketHandled(true);
+        }
 
     }
 

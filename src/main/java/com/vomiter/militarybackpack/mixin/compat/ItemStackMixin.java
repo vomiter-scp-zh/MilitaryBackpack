@@ -1,4 +1,4 @@
-package com.vomiter.militarybackpack.mixin.compat.jeg;
+package com.vomiter.militarybackpack.mixin.compat;
 
 import com.vomiter.militarybackpack.common.upgrade.AmmoInBackpackItem;
 import net.minecraft.world.item.ItemStack;

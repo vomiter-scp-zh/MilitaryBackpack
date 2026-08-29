@@ -105,6 +105,8 @@ dependencies {
     //implementation fg.deobf("curse.maven:superb-warfare-1218165:8689629")
     implementation fg.deobf("curse.maven:just-enough-guns-820727:8552239")
     implementation fg.deobf("curse.maven:framework-549225:7573740")
+    implementation fg.deobf("curse.maven:scorched-guns-802940:7232063")
+    implementation fg.deobf("curse.maven:curios-309927:6418456")
 }
 
 //devRuntime.project(":common", true)
