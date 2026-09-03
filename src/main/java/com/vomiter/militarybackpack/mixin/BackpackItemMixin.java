@@ -12,6 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BackpackItem.class)
 public class BackpackItemMixin {
+
+    /*
+    makes the main color more faint
+     */
     @Inject(method = "getMainColor", remap = false, at = @At("RETURN"), cancellable = true)
     private static void militarybackpack$getMainColor(ItemStack backpackStack, CallbackInfoReturnable<Integer> cir){
         Camouflage camouflage = Camouflage.getCamouflageFromBackpack(backpackStack);

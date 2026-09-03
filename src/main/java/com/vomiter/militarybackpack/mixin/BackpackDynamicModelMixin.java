@@ -65,6 +65,9 @@ public abstract class BackpackDynamicModelMixin {
     private void debugLog(Map partModelLocations, Map textures, CallbackInfo ci){
     }
 
+    /*
+    bake partial models
+     */
     @Inject(method = "bake", at = @At("HEAD"))
     private void militarybackpack$back(
             IGeometryBakingContext context,

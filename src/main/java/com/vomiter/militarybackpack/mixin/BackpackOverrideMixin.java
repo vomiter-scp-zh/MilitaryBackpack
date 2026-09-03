@@ -25,6 +25,9 @@ public class BackpackOverrideMixin {
     private void init(BackpackDynamicModel.BackpackBakedModel backpackModel, CallbackInfo ci){
     }
 
+    /*
+    for item renderer. return the baked model built in BackpackBakedModelMixin#militarybackpack$init
+     */
     @Inject(method = "resolve", at = @At("HEAD"), cancellable = true)
     private void militarybackpack$resolve(
             BakedModel model,

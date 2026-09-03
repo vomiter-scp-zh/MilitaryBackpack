@@ -33,8 +33,7 @@ import java.util.Map;
 
 
 @Mixin(BackpackDynamicModel.BackpackBakedModel.class)
-public abstract class BackpackBakedModelMixin
-        implements BackpackModelsExtension {
+public abstract class BackpackBakedModelMixin implements BackpackModelsExtension {
 
     @Shadow
     @Final
@@ -76,6 +75,9 @@ public abstract class BackpackBakedModelMixin
     }
 
 
+    /*
+    build a camouflage map for this baked model group
+     */
     @Inject(method = "<init>", at = @At("TAIL"))
     private void militarybackpack$init(
             Map models,
@@ -150,6 +152,10 @@ public abstract class BackpackBakedModelMixin
         return militarybackpack$isCamouflageVariant;
     }
 
+    /*
+    pass camouflage model property into model data
+    in this method, the backpack item is still accessible from the block entity
+     */
     @Inject(method = "lambda$getModelData$4", at = @At(value = "RETURN"), cancellable = true, remap = false)
     private static void militarybackpack$getModel(
             ModelData modelData,
@@ -166,11 +172,18 @@ public abstract class BackpackBakedModelMixin
         );
     }
 
+    /*
+    read the camouflage property value for this class instance
+     */
     @Inject(method = "setPropertiesFromModelData", at = @At("TAIL"), remap = false)
     private void militarybackpack$setProperties(ModelData extraData, CallbackInfo ci){
         militarybackpack$camouflagePropertyValue = extraData.get(militarybackpack$camouflageProperty);
     }
 
+    /*
+    If the camouflage property value is not null in this instance,
+    switch the result to the result of corresponding camouflage baked model group
+     */
     @Inject(method = "getQuads",
             at = @At(value = "INVOKE",
                     target = "Lnet/p3pp3rf1y/sophisticatedbackpacks/client/render/BackpackDynamicModel$BackpackBakedModel;" +
