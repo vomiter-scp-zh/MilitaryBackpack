@@ -25,59 +25,7 @@ public class PlayerMixin {
         if (!(weapon.getItem() instanceof ProjectileWeaponItem weaponItem)) return;
         if (!cir.getReturnValue().isEmpty()) return;
         var player = (Player)(Object)this;
-        var ammoStackAtomic = new AtomicReference<>(ItemStack.EMPTY);
-
-        PlayerInventoryProvider.get().runOnBackpacks(player, (backpack, inventoryName, identifier, backpackSlot) ->
-            backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance()).map(backpackWrapper -> {
-                List<AmmoUpgradeWrapper> upgrades = backpackWrapper.getUpgradeHandler().getTypeWrappers(AmmoUpgradeItem.TYPE);
-
-                if (upgrades.isEmpty()) {
-                    return false;
-                }
-
-                ITrackedContentsItemHandler inventory
-                        = backpackWrapper.getInventoryForUpgradeProcessing();
-                if (JEGCompat.isGunIncreaseMagAmmo.get()){
-                    AmmoUpgradeWrapper.backpackAmmoContext.set(inventory);
-                }
-
-                for (int slot = 0; slot < inventory.getSlots(); slot++) {
-                    if (!ammoStackAtomic.get().isEmpty()){
-                        continue;
-                    }
-
-                    ItemStack stack = inventory.getStackInSlot(slot);
-
-                    if (stack.isEmpty()) {
-                        continue;
-                    }
-
-                    boolean matchesUpgradeFilter = upgrades.stream().anyMatch(
-                            upgrade -> upgrade.getFilterLogic()
-                                    .matchesFilter(stack)
-                    );
-
-                    if (!matchesUpgradeFilter) {
-                        continue;
-                    }
-
-                    if (!weaponItem.getAllSupportedProjectiles().test(stack)) {
-                        continue;
-                    }
-
-                    if ((Object)stack instanceof AmmoInBackpackItem backpackItem){
-                        backpackItem.militarybackpack$mark(true);
-                    }
-
-                    ammoStackAtomic.set(stack);
-                    return true;
-                }
-
-                    return true;
-                })
-                .orElse(false)
-        );
-
-        cir.setReturnValue(ammoStackAtomic.get());
+        var ammoStack = AmmoUpgradeWrapper.getValidAmmo(player, (stack)-> weaponItem.getAllSupportedProjectiles().test(stack), false);
+        cir.setReturnValue(ammoStack);
     }
 }

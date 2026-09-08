@@ -21,7 +21,7 @@ public abstract class BackpackContentsMessageMixin {
     @Final
     private UUID backpackUuid;
 
-    @Inject(method = "handleMessage", at = @At("RETURN"))
+    //@Inject(method = "handleMessage", at = @At("RETURN"))
     private static void militarybackpack$refreshBackpackWrapper(
             BackpackContentsMessage message,
             CallbackInfo ci

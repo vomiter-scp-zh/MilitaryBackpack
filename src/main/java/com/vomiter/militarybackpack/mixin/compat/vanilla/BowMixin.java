@@ -16,13 +16,11 @@ public class BowMixin {
     @WrapOperation(method = "releaseUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
     private static void militarybackpack$shrink(ItemStack instance, int p_41775_, Operation<Void> original){
         if ((Object)instance instanceof AmmoInBackpackItem backpackItem){
-            if(backpackItem.militarybackpack$getMark()){
-                Optional.ofNullable(AmmoUpgradeWrapper.backpackAmmoContext.get()).ifPresent(inv -> {
-                    var item = inv.extractItem(instance, false);
-                    original.call(item, p_41775_);
-                    inv.insertItem(item, false);
-                });
-            }
+            Optional.ofNullable(backpackItem.militarybackpack$getMark()).ifPresent(inv -> {
+                var item = inv.extractItem(instance, false);
+                original.call(item, p_41775_);
+                inv.insertItem(item, false);
+            });
         }
         original.call(instance, p_41775_);
     }

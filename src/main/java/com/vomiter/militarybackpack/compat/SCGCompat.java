@@ -2,14 +2,11 @@ package com.vomiter.militarybackpack.compat;
 
 import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.common.upgrade.AmmoInBackpackItem;
-import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeItem;
 import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeWrapper;
 import com.vomiter.militarybackpack.mixin.compat.scg.ReloadTrackerAccessor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.p3pp3rf1y.sophisticatedbackpacks.api.CapabilityBackpackWrapper;
-import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
 import net.p3pp3rf1y.sophisticatedcore.inventory.ITrackedContentsItemHandler;
 import top.ribs.scguns.common.AmmoContext;
 import top.ribs.scguns.common.Gun;
@@ -17,7 +14,6 @@ import top.ribs.scguns.item.AmmoBoxItem;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -37,7 +33,7 @@ public class SCGCompat {
 
     public static ThreadLocal<Boolean> isSCGRenderingGUI = ThreadLocal.withInitial(() -> false);
     public static ThreadLocal<Boolean> isGunIncreaseMagAmmo = ThreadLocal.withInitial(() -> false);
-    public static LinkedHashMap<Integer, ItemStack[]> ammoBoxContextSCG = new LinkedHashMap<>();
+    public static ArrayList<AmmoBoxSource> ammoBoxContextSCG = new ArrayList<>();
     //TODO: handle ammo box and ammo swap
 
     public static boolean isCompatible(ItemStack ammoStack, Item ammoItem){
@@ -60,12 +56,14 @@ public class SCGCompat {
         return 0;
     }
 
+    public record AmmoBoxSource(ITrackedContentsItemHandler inventory, int slot, ItemStack[] ammoContent){}
+
     public static int handleAmmoBoxFinally(Item ammoItem, int requestedAmount, ReloadTrackerAccessor accessor){
         AtomicInteger remaining = new AtomicInteger(requestedAmount);
         try{
-            ammoBoxContextSCG.forEach((ammoBoxSlot, ammoContent) -> {
+            ammoBoxContextSCG.forEach((ammoBoxSource) -> {
                 boolean shouldUpdate = false;
-                for (ItemStack ammo : ammoContent) {
+                for (ItemStack ammo : ammoBoxSource.ammoContent) {
                     if (ammo.is(ammoItem) && remaining.get() > 0){
                         int taken = Math.min(ammo.getCount(), remaining.get());
                         ammo.shrink(taken);
@@ -74,77 +72,58 @@ public class SCGCompat {
                     }
                 }
 
-                if (shouldUpdate && AmmoUpgradeWrapper.backpackAmmoContext.get() != null){
-                    var boxItem = AmmoUpgradeWrapper.backpackAmmoContext.get().extractItem(ammoBoxSlot, 1, false);
-                    accessor.militarybackpack$updateAmmoPouchContents(boxItem, Arrays.stream(ammoContent).toList());
-                    AmmoUpgradeWrapper.backpackAmmoContext.get().insertItem(ammoBoxSlot, boxItem, false);
+                if (shouldUpdate){
+                    var boxItem = ammoBoxSource.inventory.extractItem(ammoBoxSource.slot, 1, false);
+                    accessor.militarybackpack$updateAmmoPouchContents(boxItem, Arrays.stream(ammoBoxSource.ammoContent).toList());
+                    ammoBoxSource.inventory.insertItem(ammoBoxSource.slot, boxItem, false);
                 }
             });
             return remaining.get();
         } finally {
             if(remaining.get() > 0){
                 MilitaryBackpack.LOGGER.warn("[Scorched Gun Compat] Remaining Request Is NOT Zero");
-                ammoBoxContextSCG.clear();
             }
+            ammoBoxContextSCG.clear();
         }
     }
 
     public static ItemStack[] findAmmoStack(Player player, Item ammoItem, List<ItemStack> originalStacks){
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             AmmoUpgradeWrapper.requestBackpackSync(player);
+        } else {
+            ammoBoxContextSCG.clear();
         }
-
-        PlayerInventoryProvider.get().runOnBackpacks(player, (backpack, inventoryName, identifier, backpackSlot) ->
-            backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance()).map(backpackWrapper -> {
-                List<AmmoUpgradeWrapper> upgrades = backpackWrapper.getUpgradeHandler().getTypeWrappers(AmmoUpgradeItem.TYPE);
-
-                if (upgrades.isEmpty()) {
-                    return false;
-                }
-
-                ITrackedContentsItemHandler inventory
-                        = backpackWrapper.getInventoryForUpgradeProcessing();
-                if (isGunIncreaseMagAmmo.get()){
-                    AmmoUpgradeWrapper.backpackAmmoContext.set(inventory);
-                }
-                for (int slot = 0; slot < inventory.getSlots(); slot++) {
-                    ItemStack stack = inventory.getStackInSlot(slot);
-
-                    if (stack.isEmpty()) {
-                        continue;
-                    }
-
-                    boolean matchesUpgradeFilter = upgrades.stream().anyMatch(
-                            upgrade -> upgrade.getFilterLogic()
-                                    .matchesFilter(stack)
-                    );
-
-                    if (!matchesUpgradeFilter) {
-                        continue;
-                    }
-
+        AmmoUpgradeWrapper.getValidAmmo(
+                player,
+                stack -> isCompatible(stack, ammoItem),
+                true,
+                (slot, stack) -> {
                     if (Gun.isAmmo(stack, ammoItem)) {
-                        if ((Object)stack instanceof AmmoInBackpackItem backpackItem){
-                            backpackItem.militarybackpack$mark(true);
-                        }
                         originalStacks.add(stack);
+                        return;
                     } else if (stack.getItem() instanceof AmmoBoxItem) {
                         List<ItemStack> stacksInAmmoBox = new ArrayList<>();
-                        AmmoBoxItem.getContents(stack).filter(content -> content.is(ammoItem)).forEach(stacksInAmmoBox::add);
+                        AmmoBoxItem.getContents(stack).filter(content -> isCompatible(content, ammoItem)).forEach(stacksInAmmoBox::add);
                         for (ItemStack inAmmoBox : stacksInAmmoBox) {
                             if ((Object)inAmmoBox instanceof AmmoInSCGAmmoBoxItem backpackItem){
                                 backpackItem.militarybackpack$markSCGAmmoBox(true);
                             }
                         }
-                        originalStacks.addAll(stacksInAmmoBox);
-                        ammoBoxContextSCG.put(slot, AmmoBoxItem.getContents(stack).toArray(ItemStack[]::new));
+                        if (!stacksInAmmoBox.isEmpty()){
+                            originalStacks.addAll(stacksInAmmoBox);
+                            if ((Object)stack instanceof AmmoInBackpackItem ammoInBackpackItem && !player.level().isClientSide()){
+                                ammoBoxContextSCG.add(new AmmoBoxSource(
+                                        ammoInBackpackItem.militarybackpack$getMark(),
+                                        slot,
+                                        AmmoBoxItem.getContents(stack).toArray(ItemStack[]::new)
+                                ));
+                            }
+                            return;
+                        }
                     }
                 }
-
-                return true;
-            })
-            .orElse(false)
         );
+
         return originalStacks.toArray(ItemStack[]::new);
     }
 
@@ -154,58 +133,17 @@ public class SCGCompat {
             AmmoUpgradeWrapper.requestBackpackSync(player);
         }
 
-        PlayerInventoryProvider.get().runOnBackpacks(player, (backpack, inventoryName, identifier, backpackSlot) ->
-            backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance()).map(backpackWrapper -> {
-                List<AmmoUpgradeWrapper> upgrades = backpackWrapper.getUpgradeHandler().getTypeWrappers(AmmoUpgradeItem.TYPE);
-
-                if (upgrades.isEmpty()) {
-                    return false;
-                }
-
-                ITrackedContentsItemHandler inventory
-                        = backpackWrapper.getInventoryForUpgradeProcessing();
-                if (isGunIncreaseMagAmmo.get()){
-                    AmmoUpgradeWrapper.backpackAmmoContext.set(inventory);
-                }
-
-                for (int slot = 0; slot < inventory.getSlots(); slot++) {
-                    ItemStack stack = inventory.getStackInSlot(slot);
-
-                    if (stack.isEmpty()) {
-                        continue;
-                    }
-
-                    boolean matchesUpgradeFilter = upgrades.stream().anyMatch(
-                            upgrade -> upgrade.getFilterLogic()
-                                    .matchesFilter(stack)
-                    );
-
-                    if (!matchesUpgradeFilter) {
-                        continue;
-                    }
-
-                    if (Gun.isAmmo(stack, ammoItem)) {
-                        if ((Object)stack instanceof AmmoInBackpackItem backpackItem){
-                            backpackItem.militarybackpack$mark(true);
+        var found = AmmoUpgradeWrapper.getValidAmmo(player, stack -> isCompatible(stack, ammoItem), false);
+        ammoStackAtomic.set(found);
+        if (found.getItem() instanceof AmmoBoxItem) {
+            AmmoBoxItem.getContents(found)
+                    .filter(content -> content.is(ammoItem)).findAny().ifPresent(item -> {
+                        if ((Object) item instanceof AmmoInSCGAmmoBoxItem backpackItem) {
+                            backpackItem.militarybackpack$markSCGAmmoBox(true);
                         }
-                        ammoStackAtomic.set(stack);
-                        return true;
-                    } else if (stack.getItem() instanceof AmmoBoxItem) {
-                        AmmoBoxItem.getContents(stack)
-                                .filter(content -> content.is(ammoItem)).findAny().ifPresent(item -> {
-                                    if ((Object)item instanceof AmmoInSCGAmmoBoxItem backpackItem){
-                                        backpackItem.militarybackpack$markSCGAmmoBox(true);
-                                    }
-                                    ammoStackAtomic.set(item);
-                                });
-                        if (!ammoStackAtomic.get().isEmpty()) return true;
-                    }
-                }
-
-                return false;
-            })
-            .orElse(false)
-        );
+                        ammoStackAtomic.set(item);
+                    });
+        }
         return new AmmoContext(ammoStackAtomic.get(), null);
     }
 

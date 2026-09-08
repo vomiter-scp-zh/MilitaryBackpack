@@ -72,7 +72,6 @@ public abstract class StonecutterMixin extends AbstractContainerMenu {
             }
         } else{
             ClearCamouflageStonecuttingRecipe.awardsMap.remove(player.getUUID());
-            ModNetwork.CHANNEL.sendToServer(new ModNetwork.ExtraAward(player.getUUID(), ItemStack.EMPTY));
         }
     }
 

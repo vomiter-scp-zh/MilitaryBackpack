@@ -24,49 +24,14 @@ public class JEGCompat {
             AmmoUpgradeWrapper.requestBackpackSync(player);
         }
 
-        PlayerInventoryProvider.get().runOnBackpacks(player, (backpack, inventoryName, identifier, backpackSlot) ->
-            backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance()).map(backpackWrapper -> {
-                List<AmmoUpgradeWrapper> upgrades = backpackWrapper.getUpgradeHandler().getTypeWrappers(AmmoUpgradeItem.TYPE);
+        AmmoUpgradeWrapper.getValidAmmo(player, stack -> {
+            if (!Gun.isAmmo(stack, id)) {
+                return false;
+            }
+            originalStacks.add(stack);
+            return true;
+        }, true);
 
-                if (upgrades.isEmpty()) {
-                    return false;
-                }
-
-                ITrackedContentsItemHandler inventory
-                        = backpackWrapper.getInventoryForUpgradeProcessing();
-                if (JEGCompat.isGunIncreaseMagAmmo.get()){
-                    AmmoUpgradeWrapper.backpackAmmoContext.set(inventory);
-                }
-                for (int slot = 0; slot < inventory.getSlots(); slot++) {
-                    ItemStack stack = inventory.getStackInSlot(slot);
-
-                    if (stack.isEmpty()) {
-                        continue;
-                    }
-
-                    boolean matchesUpgradeFilter = upgrades.stream().anyMatch(
-                            upgrade -> upgrade.getFilterLogic()
-                                    .matchesFilter(stack)
-                    );
-
-                    if (!matchesUpgradeFilter) {
-                        continue;
-                    }
-
-                    if (!Gun.isAmmo(stack, id)) {
-                        continue;
-                    }
-                    if ((Object)stack instanceof AmmoInBackpackItem backpackItem){
-                        backpackItem.militarybackpack$mark(true);
-                    }
-                    originalStacks.add(stack);
-                    return true;
-                }
-
-                return true;
-            })
-            .orElse(false)
-        );
         return originalStacks.toArray(ItemStack[]::new);
     }
 
@@ -75,52 +40,7 @@ public class JEGCompat {
         if (player.level().isClientSide) {
             AmmoUpgradeWrapper.requestBackpackSync(player);
         }
-
-        PlayerInventoryProvider.get().runOnBackpacks(player, (backpack, inventoryName, identifier, backpackSlot) ->
-            backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance()).map(backpackWrapper -> {
-                List<AmmoUpgradeWrapper> upgrades = backpackWrapper.getUpgradeHandler().getTypeWrappers(AmmoUpgradeItem.TYPE);
-
-                if (upgrades.isEmpty()) {
-                    return false;
-                }
-
-                ITrackedContentsItemHandler inventory
-                        = backpackWrapper.getInventoryForUpgradeProcessing();
-                if (JEGCompat.isGunIncreaseMagAmmo.get()){
-                    AmmoUpgradeWrapper.backpackAmmoContext.set(inventory);
-                }
-
-                for (int slot = 0; slot < inventory.getSlots(); slot++) {
-                    ItemStack stack = inventory.getStackInSlot(slot);
-
-                    if (stack.isEmpty()) {
-                        continue;
-                    }
-
-                    boolean matchesUpgradeFilter = upgrades.stream().anyMatch(
-                            upgrade -> upgrade.getFilterLogic()
-                                    .matchesFilter(stack)
-                    );
-
-                    if (!matchesUpgradeFilter) {
-                        continue;
-                    }
-
-                    if (!Gun.isAmmo(stack, id)) {
-                        continue;
-                    }
-                    if ((Object)stack instanceof AmmoInBackpackItem backpackItem){
-                        backpackItem.militarybackpack$mark(true);
-                    }
-
-                    ammoStackAtomic.set(stack);
-                    return true;
-                }
-
-                return true;
-            })
-            .orElse(false)
-        );
+        ammoStackAtomic.set(AmmoUpgradeWrapper.getValidAmmo(player, stack ->  Gun.isAmmo(stack, id), false));
         return new AmmoContext(ammoStackAtomic.get(), null);
     }
 
