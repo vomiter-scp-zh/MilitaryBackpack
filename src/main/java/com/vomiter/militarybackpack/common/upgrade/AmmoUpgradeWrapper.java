@@ -132,7 +132,7 @@ public class AmmoUpgradeWrapper
         return atomicReference.get();
     }
 
-    static boolean allowedByFilter(List<AmmoUpgradeWrapper> upgrades, ItemStack stack){
+    public static boolean allowedByFilter(List<AmmoUpgradeWrapper> upgrades, ItemStack stack){
         if (upgrades.isEmpty()) {
             return false;
         }

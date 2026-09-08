@@ -1,6 +1,8 @@
 package com.vomiter.militarybackpack.network;
 
+import com.vomiter.militarybackpack.compat.taczmagazines.TACZMagazineSelector;
 import net.minecraft.client.Minecraft;
+import net.minecraftforge.fml.ModList;
 import net.p3pp3rf1y.sophisticatedbackpacks.api.CapabilityBackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
@@ -16,5 +18,7 @@ public class ModNetworkClientHandler {
                     );
                     return true;
         }));
+        if (ModList.get().isLoaded("taczmagazines")) TACZMagazineSelector.refresh();
     }
+
 }

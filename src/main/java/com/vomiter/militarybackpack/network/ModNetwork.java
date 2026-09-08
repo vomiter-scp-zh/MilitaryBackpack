@@ -1,9 +1,11 @@
 package com.vomiter.militarybackpack.network;
 
 import com.vomiter.militarybackpack.MilitaryBackpack;
+import com.vomiter.militarybackpack.compat.taczmagazines.MagazineMenuSlots;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
@@ -38,6 +40,11 @@ public class ModNetwork {
                     .encoder(MBPSyncResponse::encode)
                     .decoder(MBPSyncResponse::decode)
                     .consumerMainThread(MBPSyncResponse::handle)
+                    .add();
+            CHANNEL.messageBuilder(MenuMagazineTransferPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                    .encoder(MenuMagazineTransferPacket::encode)
+                    .decoder(MenuMagazineTransferPacket::decode)
+                    .consumerMainThread(MenuMagazineTransferPacket::handle)
                     .add();
 
         });
@@ -117,4 +124,23 @@ public class ModNetwork {
         }
     }
 
+    public static record MenuMagazineTransferPacket(int containerId, int slot, boolean unload) {
+        public static void encode(MenuMagazineTransferPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeVarInt(packet.containerId);
+            buffer.writeVarInt(packet.slot);
+            buffer.writeBoolean(packet.unload);
+        }
+
+        public static MenuMagazineTransferPacket decode(FriendlyByteBuf buffer) {
+            return new MenuMagazineTransferPacket(buffer.readVarInt(), buffer.readVarInt(), buffer.readBoolean());
+        }
+
+        public static void handle(MenuMagazineTransferPacket packet, Supplier<NetworkEvent.Context> context) {
+            var player = context.get().getSender();
+            if (player != null && ModList.get().isLoaded("taczmagazines")) {
+                MagazineMenuSlots.transfer(player, packet.containerId, packet.slot, packet.unload);
+            }
+            context.get().setPacketHandled(true);
+        }
+    }
 }

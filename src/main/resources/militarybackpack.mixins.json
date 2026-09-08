@@ -4,6 +4,7 @@
   "package": "com.vomiter.militarybackpack.mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "militarybackpack.mixins.refmap.json",
+  "plugin": "com.vomiter.militarybackpack.mixin.MilitaryBackpackMixinPlugin",
   "mixins": [
     "BackpackItemMixin",
     "compat.ItemStackMixin",
@@ -16,6 +17,13 @@
     "compat.tacz.AbstractGunItemMixin",
     "compat.tacz.LivingEntityReloadMixin",
     "compat.tacz.ModernKineticGunScriptAPIMixin",
+    "compat.taczmagazines.AbstractGunItemMixin",
+    "compat.taczmagazines.BulletTransferPacketAccessor",
+    "compat.taczmagazines.MagazineItemMixin",
+    "compat.taczmagazines.MagazineLoadingHandlerMixin",
+    "compat.taczmagazines.MagazineReloadSourceMixin",
+    "compat.taczmagazines.ModernKineticGunScriptAPIMixin",
+    "compat.taczmagazines.SelectMagazinePacketMixin",
     "compat.vanilla.BowMixin",
     "compat.vanilla.CrossbowMixin",
     "compat.vanilla.PlayerMixin",
@@ -34,7 +42,9 @@
     "compat.BackpackContentsMessageMixin",
     "compat.jeg.GuiRendererMixin",
     "compat.tacz.GunHudOverlayMixin",
-    "compat.tacz.LocalPlayerShootMixin"
+    "compat.tacz.LocalPlayerShootMixin",
+    "compat.taczmagazines.ClientReloadKeyHandlerMixin",
+    "compat.taczmagazines.MagazineSelectorOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1
