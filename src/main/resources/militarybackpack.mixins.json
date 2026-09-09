@@ -16,6 +16,7 @@
     "compat.scg.ReloadTrackerMixin",
     "compat.tacz.AbstractGunItemMixin",
     "compat.tacz.LivingEntityReloadMixin",
+    "compat.tacz.MagazineRemovalItemStackMixin",
     "compat.tacz.ModernKineticGunScriptAPIMixin",
     "compat.taczmagazines.AbstractGunItemMixin",
     "compat.taczmagazines.BulletTransferPacketAccessor",

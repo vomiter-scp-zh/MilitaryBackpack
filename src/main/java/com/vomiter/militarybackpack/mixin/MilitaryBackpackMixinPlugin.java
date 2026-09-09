@@ -4,9 +4,7 @@ import net.minecraftforge.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
-import org.spongepowered.asm.service.MixinService;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 
@@ -18,8 +16,8 @@ public final class MilitaryBackpackMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (targetClassName.contains(".compat.")){
-            if (targetClassName.contains(".compat.taczmegazines.") && LoadingModList.get().getModFileById("taczmagazines") == null){
+        if (mixinClassName.contains(".compat.")){
+            if (mixinClassName.contains(".compat.taczmagazines.") && LoadingModList.get().getModFileById("taczmagazines") == null){
                 return false;
             }
         }
