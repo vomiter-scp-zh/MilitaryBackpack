@@ -20,6 +20,9 @@ public final class MilitaryBackpackMixinPlugin implements IMixinConfigPlugin {
             if (mixinClassName.contains(".compat.taczmagazines.") && LoadingModList.get().getModFileById("taczmagazines") == null){
                 return false;
             }
+            if (mixinClassName.contains("compat.tacz_no_magazine")){
+                return LoadingModList.get().getModFileById("tacz") != null && LoadingModList.get().getModFileById("taczmagazines") == null;
+            }
         }
         return true;
     }

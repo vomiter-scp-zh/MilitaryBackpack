@@ -1,4 +1,4 @@
-package com.vomiter.militarybackpack.mixin.compat.tacz;
+package com.vomiter.militarybackpack.mixin.compat.tacz_no_magazine;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
