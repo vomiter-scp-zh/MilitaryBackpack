@@ -3,7 +3,6 @@ package com.vomiter.militarybackpack.compat;
 import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.common.upgrade.AmmoInBackpackItem;
 import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeWrapper;
-import com.vomiter.militarybackpack.mixin.compat.scg.ReloadTrackerAccessor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -58,7 +57,7 @@ public class SCGCompat {
 
     public record AmmoBoxSource(ITrackedContentsItemHandler inventory, int slot, ItemStack[] ammoContent){}
 
-    public static int handleAmmoBoxFinally(Item ammoItem, int requestedAmount, ReloadTrackerAccessor accessor){
+    public static int handleAmmoBoxFinally(Item ammoItem, int requestedAmount, Player player){
         AtomicInteger remaining = new AtomicInteger(requestedAmount);
         try{
             ammoBoxContextSCG.forEach((ammoBoxSource) -> {
@@ -74,7 +73,7 @@ public class SCGCompat {
 
                 if (shouldUpdate){
                     var boxItem = ammoBoxSource.inventory.extractItem(ammoBoxSource.slot, 1, false);
-                    accessor.militarybackpack$updateAmmoPouchContents(boxItem, Arrays.stream(ammoBoxSource.ammoContent).toList());
+                    AmmoBoxItem.setContents(boxItem, Arrays.stream(ammoBoxSource.ammoContent).toList(), player.registryAccess());
                     ammoBoxSource.inventory.insertItem(ammoBoxSource.slot, boxItem, false);
                 }
             });
@@ -147,4 +146,49 @@ public class SCGCompat {
         return new AmmoContext(ammoStackAtomic.get(), null);
     }
 
+    public static boolean isCompatible(ItemStack ammoStack, Gun gun) {
+        if (!ammoStack.isEmpty()
+                && gun.acceptsProjectileItem(ammoStack.getItem())) {
+            return true;
+        }
+
+        if (ammoStack.getItem() instanceof AmmoBoxItem) {
+            return AmmoBoxItem.getContents(ammoStack)
+                    .anyMatch(stack ->
+                            !stack.isEmpty()
+                                    && gun.acceptsProjectileItem(stack.getItem())
+                    );
+        }
+
+        return false;
+    }
+
+    public static AmmoContext findAmmo(Player player, Gun gun) {
+        if (player.level().isClientSide()) {
+            AmmoUpgradeWrapper.requestBackpackSync(player);
+        }
+
+        ItemStack found = AmmoUpgradeWrapper.getValidAmmo(
+                player,
+                stack -> isCompatible(stack, gun),
+                false
+        );
+
+        if (found.isEmpty()) {
+            return AmmoContext.NONE;
+        }
+
+        if (found.getItem() instanceof AmmoBoxItem) {
+            return AmmoBoxItem.getContents(found)
+                    .filter(stack ->
+                            !stack.isEmpty()
+                                    && gun.acceptsProjectileItem(stack.getItem())
+                    )
+                    .findFirst()
+                    .map(stack -> new AmmoContext(stack, null))
+                    .orElse(AmmoContext.NONE);
+        }
+
+        return new AmmoContext(found, null);
+    }
 }

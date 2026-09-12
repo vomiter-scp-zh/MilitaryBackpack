@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:red_dye"
+    },
+    "b": {
+      "item": "minecraft:netherrack"
+    },
+    "c": {
+      "item": "minecraft:magma_cream"
+    },
+    "l": {
+      "tag": "c:leathers"
+    },
+    "s": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "pattern": [
+    " a ",
+    "blc",
+    " s "
+  ],
+  "result": {
+    "count": 1,
+    "id": "militarybackpack:nether_camouflage"
+  }
+}

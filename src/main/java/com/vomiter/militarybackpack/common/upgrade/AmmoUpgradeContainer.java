@@ -10,11 +10,11 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogicContainer;
 public class AmmoUpgradeContainer extends UpgradeContainerBase<
         AmmoUpgradeWrapper,
         AmmoUpgradeContainer
-> {
+        > {
     public static final UpgradeContainerType<
             AmmoUpgradeWrapper,
             AmmoUpgradeContainer
-    > CONTAINER_TYPE = new UpgradeContainerType<>(
+            > CONTAINER_TYPE = new UpgradeContainerType<>(
             AmmoUpgradeContainer::new
     );
 
@@ -27,7 +27,7 @@ public class AmmoUpgradeContainer extends UpgradeContainerBase<
             UpgradeContainerType<
                     AmmoUpgradeWrapper,
                     AmmoUpgradeContainer
-            > type
+                    > type
     ) {
         super(player, containerId, wrapper, type);
 
@@ -43,7 +43,7 @@ public class AmmoUpgradeContainer extends UpgradeContainerBase<
     }
 
     @Override
-    public void handleMessage(CompoundTag data) {
-        filterLogicContainer.handleMessage(data);
+    public void handlePacket(CompoundTag data) {
+        filterLogicContainer.handlePacket(data);
     }
 }

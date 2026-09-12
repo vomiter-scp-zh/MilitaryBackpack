@@ -12,10 +12,10 @@ import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraftforge.common.data.BlockTagsProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.p3pp3rf1y.sophisticatedbackpacks.data.ItemTagProvider;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -39,7 +39,7 @@ public class ModTagProviders {
     }
 
 
-    class BlockTags extends BlockTagsProvider{
+    class BlockTags extends BlockTagsProvider {
 
         public BlockTags() {
             super(output, lookupProvider, MilitaryBackpack.MODID, helper);
@@ -67,6 +67,8 @@ public class ModTagProviders {
                 var camouflageTag = tag(CamouflageUtil.getItemTag(camouflage));
                 camouflageTag.add(ModItems.CAMOUFLAGES.get(camouflage).get());
             }
+            tag(net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.BACKPACK_UPGRADE_TAG)
+                    .add(ModItems.AMMO_RELOAD_UPGRADE.get());
         }
     }
 

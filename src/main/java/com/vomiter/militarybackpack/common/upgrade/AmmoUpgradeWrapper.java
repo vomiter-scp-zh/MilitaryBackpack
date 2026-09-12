@@ -4,10 +4,11 @@ import com.vomiter.militarybackpack.network.ModNetwork;
 import net.minecraft.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.p3pp3rf1y.sophisticatedbackpacks.api.CapabilityBackpackWrapper;
+import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.IBackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
+import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
 import net.p3pp3rf1y.sophisticatedcore.inventory.ITrackedContentsItemHandler;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogic;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IFilteredUpgrade;
@@ -32,7 +33,7 @@ public class AmmoUpgradeWrapper
     public AmmoUpgradeWrapper(IStorageWrapper storageWrapper, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
         super(storageWrapper, upgrade, saveHandler);
 
-        filterLogic = new FilterLogic(upgrade, saveHandler, upgradeItem.getFilterSlotCount());
+        filterLogic = new FilterLogic(upgrade, saveHandler, upgradeItem.getFilterSlotCount(), ModCoreDataComponents.FILTER_ATTRIBUTES);
         filterLogic.setAllowByDefault(true);
         filterLogic.setEmptyAllowListMatchesEverything();
     }
@@ -87,12 +88,8 @@ public class AmmoUpgradeWrapper
                          identifier,
                          backpackSlot
                         ) -> {
-                            return backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance())
-                                    .map(
-                                            runnable::run
-                                    )
-                                    .orElse(false);
-
+                            IBackpackWrapper backpackWrapper = BackpackWrapper.fromStack(backpack);
+                            return runnable.run(backpackWrapper);
                         });
     }
 
@@ -181,7 +178,7 @@ public class AmmoUpgradeWrapper
 
                 ItemStack stackToProcess = inventory.extractItem(stack, true);
                 int processedAmount = consumeAmmo.consume(stackToProcess, remaining.get());
-                if (ItemStack.isSameItemSameTags(stackToProcess, stack) && stackToProcess.getCount() == stack.getCount()){
+                if (ItemStack.isSameItemSameComponents(stackToProcess, stack) && stackToProcess.getCount() == stack.getCount()){
                     //pass
                 } else {
                     inventory.extractItem(stack, false);
@@ -221,7 +218,7 @@ public class AmmoUpgradeWrapper
 
         lastRequestTime = now;
         runOnBackpack(player, (backpackWrapper -> {
-            backpackWrapper.getContentsUuid().ifPresent(uuid -> ModNetwork.CHANNEL.sendToServer(new ModNetwork.MBPSyncRequest(uuid)));
+            backpackWrapper.getContentsUuid().ifPresent(uuid -> ModNetwork.sendToServer(new ModNetwork.MBPSyncRequest(uuid)));
             return false;
         }));
     }

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:blue_dye"
+    },
+    "b": {
+      "item": "minecraft:kelp"
+    },
+    "c": {
+      "item": "minecraft:seagrass"
+    },
+    "l": {
+      "tag": "c:leathers"
+    },
+    "s": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "pattern": [
+    " a ",
+    "blc",
+    " s "
+  ],
+  "result": {
+    "count": 1,
+    "id": "militarybackpack:ocean_camouflage"
+  }
+}

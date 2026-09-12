@@ -12,18 +12,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(targets = {"net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackDynamicModel$BackpackItemOverrideList"})
+@Mixin(targets = {"net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackDynamicModel$BackpackItemOverrideList"}, remap = false)
 public class BackpackOverrideMixin {
     @Shadow
     @Final
     private BackpackDynamicModel.BackpackBakedModel backpackModel;
-
-    @Inject(method = "<init>", at = @At("TAIL"))
-    private void init(BackpackDynamicModel.BackpackBakedModel backpackModel, CallbackInfo ci){
-    }
 
     /*
     for item renderer. return the baked model built in BackpackBakedModelMixin#militarybackpack$init

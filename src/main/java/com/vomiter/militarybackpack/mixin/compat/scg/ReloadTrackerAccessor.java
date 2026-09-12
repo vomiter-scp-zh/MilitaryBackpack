@@ -10,9 +10,4 @@ import java.util.List;
 
 @Mixin(value = ReloadTracker.class, remap = false)
 public interface ReloadTrackerAccessor {
-    @Invoker("updateAmmoPouchContents")
-    void militarybackpack$updateAmmoPouchContents(
-            @NotNull ItemStack ammoPouch,
-            @NotNull List<ItemStack> contents
-    );
 }

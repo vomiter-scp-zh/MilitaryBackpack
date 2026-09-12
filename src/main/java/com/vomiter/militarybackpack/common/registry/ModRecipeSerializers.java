@@ -4,18 +4,18 @@ import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.common.camouflage.CamouflageBackpackRecipe;
 import com.vomiter.militarybackpack.common.camouflage.ClearCamouflageStonecuttingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import java.util.function.Supplier;
 
 public final class ModRecipeSerializers {
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
             DeferredRegister.create(
-                    ForgeRegistries.RECIPE_SERIALIZERS,
+                    BuiltInRegistries.RECIPE_SERIALIZER,
                     MilitaryBackpack.MODID
             );
 
-    public static final RegistryObject<
+    public static final Supplier<
             RecipeSerializer<CamouflageBackpackRecipe>
             > CAMOUFLAGE_BACKPACK =
             SERIALIZERS.register(
@@ -23,7 +23,7 @@ public final class ModRecipeSerializers {
                     CamouflageBackpackRecipe.Serializer::new
             );
 
-    public static final RegistryObject<
+    public static final Supplier<
             RecipeSerializer<ClearCamouflageStonecuttingRecipe>
             > CLEAR_CAMOUFLAGE_STONECUTTING =
             SERIALIZERS.register(

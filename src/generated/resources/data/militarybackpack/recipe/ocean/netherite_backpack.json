@@ -1,0 +1,17 @@
+{
+  "type": "militarybackpack:camouflage_backpack",
+  "backpack": {
+    "item": "sophisticatedbackpacks:netherite_backpack"
+  },
+  "camouflage": "ocean",
+  "camouflage_ingredient": {
+    "tag": "militarybackpack:ocean_camouflage_ingredients"
+  },
+  "result": {
+    "components": {
+      "militarybackpack:camouflage": "OCEAN"
+    },
+    "count": 1,
+    "id": "sophisticatedbackpacks:netherite_backpack"
+  }
+}

@@ -1,57 +1,42 @@
 package com.vomiter.militarybackpack.network;
 
 import com.vomiter.militarybackpack.MilitaryBackpack;
-import com.vomiter.militarybackpack.compat.taczmagazines.MagazineMenuSlots;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
-import net.p3pp3rf1y.sophisticatedbackpacks.api.CapabilityBackpackWrapper;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackStorage;
+import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper;
+import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.IBackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
 
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 public class ModNetwork {
     private static final String PROTOCOL = "1";
-    public static SimpleChannel CHANNEL;
-    public static void onCommonSetup(final FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-            CHANNEL = NetworkRegistry.newSimpleChannel(
-                    MilitaryBackpack.modLoc("main"),
-                    () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals
-            );
-
-            int id = 0;
-            CHANNEL.messageBuilder(MBPSyncRequest.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                    .encoder(MBPSyncRequest::encode)
-                    .decoder(MBPSyncRequest::decode)
-                    .consumerMainThread(MBPSyncRequest::handle)
-                    .add();
-            CHANNEL.messageBuilder(MBPSyncResponse.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                    .encoder(MBPSyncResponse::encode)
-                    .decoder(MBPSyncResponse::decode)
-                    .consumerMainThread(MBPSyncResponse::handle)
-                    .add();
-            CHANNEL.messageBuilder(MenuMagazineTransferPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                    .encoder(MenuMagazineTransferPacket::encode)
-                    .decoder(MenuMagazineTransferPacket::decode)
-                    .consumerMainThread(MenuMagazineTransferPacket::handle)
-                    .add();
-
-        });
-
+    public static void onRegisterPayloads(final RegisterPayloadHandlersEvent event) {
+        final PayloadRegistrar registrar = event.registrar(MilitaryBackpack.MODID).versioned(PROTOCOL);
+        registrar.playToServer(MBPSyncRequest.TYPE, MBPSyncRequest.STREAM_CODEC, MBPSyncRequest::handle);
+        registrar.playToClient(MBPSyncResponse.TYPE, MBPSyncResponse.STREAM_CODEC, MBPSyncResponse::handle);
+        registrar.playToServer(MenuMagazineTransferPacket.TYPE, MenuMagazineTransferPacket.STREAM_CODEC, MenuMagazineTransferPacket::handle);
     }
+    public static void sendToServer(CustomPacketPayload payload) {
+        PacketDistributor.sendToServer(payload);
+    }
+    public static void sendToClient(ServerPlayer player, CustomPacketPayload payload) {PacketDistributor.sendToPlayer(player, payload);}
 
-    public record MBPSyncResponse(UUID uuid, CompoundTag tag){
+    public record MBPSyncResponse(UUID uuid, CompoundTag tag) implements CustomPacketPayload {
         public static void encode(MBPSyncResponse pkt, FriendlyByteBuf buf){
             buf.writeUUID(pkt.uuid);
             buf.writeNbt(pkt.tag);
@@ -61,22 +46,36 @@ public class ModNetwork {
             return new MBPSyncResponse(buf.readUUID(), buf.readNbt());
         }
 
-        public static void handle(MBPSyncResponse pkt, Supplier<NetworkEvent.Context> ctx) {
+        public static void handle(MBPSyncResponse pkt, final IPayloadContext ctx) {
             BackpackStorage.get().setBackpackContents(pkt.uuid, pkt.tag);
-            ModNetworkClientHandler.handleMBPSyncResponse(pkt);
-            ctx.get().setPacketHandled(true);
-
+            ModNetworkClientHandler.handleMBPSyncResponse();
         }
+
+        public static final CustomPacketPayload.Type<MBPSyncResponse> TYPE =
+                new CustomPacketPayload.Type<>(MilitaryBackpack.modLoc("mbp_sync_response"));
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+        static StreamCodec<FriendlyByteBuf, MBPSyncResponse> STREAM_CODEC =
+                StreamCodec.composite(
+                        UUIDUtil.STREAM_CODEC, MBPSyncResponse::uuid,
+                        ByteBufCodecs.COMPOUND_TAG, MBPSyncResponse::tag,
+                        MBPSyncResponse::new
+                );
+
+
+
     }
 
-    public record MBPSyncRequest(UUID uuid){
+    public record MBPSyncRequest(UUID uuid) implements CustomPacketPayload {
         public static void encode(MBPSyncRequest pkt, FriendlyByteBuf buf) {
             buf.writeUUID(pkt.uuid);
         }
         public static MBPSyncRequest decode(FriendlyByteBuf buf) {
             return new MBPSyncRequest(buf.readUUID());
         }
-        public static void handle(MBPSyncRequest pkt, Supplier<NetworkEvent.Context> ctx) {
+        public static void handle(MBPSyncRequest pkt, final IPayloadContext ctx) {
             var sourceContents = BackpackStorage.get()
                     .getOrCreateBackpackContents(
                             pkt.uuid
@@ -85,21 +84,18 @@ public class ModNetwork {
             CompoundTag responseContents =
                     copyInventoryContents(sourceContents);
 
-            PlayerInventoryProvider.get().runOnBackpacks(Objects.requireNonNull(ctx.get().getSender()), ((backpack, s, s1, i) -> {
-                backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance()).ifPresent(iBackpackWrapper -> {
-                    iBackpackWrapper.getContentsUuid().ifPresent(uuid1 -> {
-                        if (uuid1.equals(pkt.uuid)){
-                            CHANNEL.send(
-                                    PacketDistributor.PLAYER.with(() -> ctx.get().getSender()),
-                                    new MBPSyncResponse(uuid1, responseContents)
-                            );
-                        }
-                    });
+            PlayerInventoryProvider.get().runOnBackpacks(Objects.requireNonNull(ctx.player()), ((backpack, s, s1, i) -> {
+                IBackpackWrapper backpackWrapper = BackpackWrapper.fromStack(backpack);
+                backpackWrapper.getContentsUuid().ifPresent(uuid1 -> {
+                    if (uuid1.equals(pkt.uuid) && ctx.player() instanceof ServerPlayer serverPlayer){
+                        sendToClient(
+                                serverPlayer,
+                                new MBPSyncResponse(uuid1, responseContents)
+                        );
+                    }
                 });
                 return false;
             }));
-
-            ctx.get().setPacketHandled(true);
         }
 
         private static CompoundTag copyInventoryContents(
@@ -122,9 +118,31 @@ public class ModNetwork {
 
             return result;
         }
+
+        public static final Type<MBPSyncRequest> TYPE =
+                new Type<>(MilitaryBackpack.modLoc("mbp_sync_request"));
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static StreamCodec<FriendlyByteBuf, MBPSyncRequest> STREAM_CODEC =
+                StreamCodec.composite(
+                        UUIDUtil.STREAM_CODEC, MBPSyncRequest::uuid,
+                        MBPSyncRequest::new
+                );
+
     }
 
-    public static record MenuMagazineTransferPacket(int containerId, int slot, boolean unload) {
+    public record MenuMagazineTransferPacket(int containerId, int slot, boolean unload) implements CustomPacketPayload {
+        static StreamCodec<FriendlyByteBuf, MenuMagazineTransferPacket> STREAM_CODEC =
+            StreamCodec.composite(
+                    ByteBufCodecs.VAR_INT, MenuMagazineTransferPacket::containerId,
+                    ByteBufCodecs.VAR_INT, MenuMagazineTransferPacket::slot,
+                    ByteBufCodecs.BOOL, MenuMagazineTransferPacket::unload,
+                    MenuMagazineTransferPacket::new
+            );
+
         public static void encode(MenuMagazineTransferPacket packet, FriendlyByteBuf buffer) {
             buffer.writeVarInt(packet.containerId);
             buffer.writeVarInt(packet.slot);
@@ -135,12 +153,19 @@ public class ModNetwork {
             return new MenuMagazineTransferPacket(buffer.readVarInt(), buffer.readVarInt(), buffer.readBoolean());
         }
 
-        public static void handle(MenuMagazineTransferPacket packet, Supplier<NetworkEvent.Context> context) {
-            var player = context.get().getSender();
-            if (player != null && ModList.get().isLoaded("taczmagazines")) {
-                MagazineMenuSlots.transfer(player, packet.containerId, packet.slot, packet.unload);
+        public static void handle(MenuMagazineTransferPacket packet, final IPayloadContext context) {
+            var player = context.player();
+            if (player instanceof ServerPlayer serverPlayer && ModList.get().isLoaded("taczmagazines")) {
+                //MagazineMenuSlots.transfer(serverPlayer, packet.containerId, packet.slot, packet.unload);
             }
-            context.get().setPacketHandled(true);
+        }
+
+        public static final Type<MenuMagazineTransferPacket> TYPE =
+                new Type<>(MilitaryBackpack.modLoc("menu_magazine_transfer"));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
         }
     }
 }

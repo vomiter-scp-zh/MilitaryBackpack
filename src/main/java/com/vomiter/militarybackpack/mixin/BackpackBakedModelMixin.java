@@ -8,13 +8,15 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlockEntity;
 import net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackDynamicModel;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IRenderedBatteryUpgrade;
@@ -32,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 
-@Mixin(BackpackDynamicModel.BackpackBakedModel.class)
+@Mixin(value = BackpackDynamicModel.BackpackBakedModel.class, remap = false)
 public abstract class BackpackBakedModelMixin implements BackpackModelsExtension {
 
     @Shadow
@@ -156,11 +158,16 @@ public abstract class BackpackBakedModelMixin implements BackpackModelsExtension
     pass camouflage model property into model data
     in this method, the backpack item is still accessible from the block entity
      */
-    @Inject(method = "lambda$getModelData$4", at = @At(value = "RETURN"), cancellable = true, remap = false)
-    private static void militarybackpack$getModel(
+    @Inject(method = "getModelData", at = @At(value = "RETURN"), cancellable = true, remap = false)
+    private void militarybackpack$getModelData(
+            BlockAndTintGetter level,
+            BlockPos pos,
+            BlockState state,
             ModelData modelData,
-            BackpackBlockEntity backpackBlockEntity,
             CallbackInfoReturnable<ModelData> cir){
+        if (!(level.getBlockEntity(pos) instanceof BackpackBlockEntity backpackBlockEntity)) {
+            return;
+        }
         ItemStack itemStack = backpackBlockEntity.getBackpackWrapper().getBackpack();
         Camouflage camouflage = Camouflage.getCamouflageFromBackpack(itemStack);
         if(camouflage == null) return;
@@ -188,7 +195,7 @@ public abstract class BackpackBakedModelMixin implements BackpackModelsExtension
             at = @At(value = "INVOKE",
                     target = "Lnet/p3pp3rf1y/sophisticatedbackpacks/client/render/BackpackDynamicModel$BackpackBakedModel;" +
                             "setPropertiesFromModelData" +
-                            "(Lnet/minecraftforge/client/model/data/ModelData;)V",
+                            "(Lnet/neoforged/neoforge/client/model/data/ModelData;)V",
                     shift = At.Shift.AFTER,
                     remap = false),
             cancellable = true,

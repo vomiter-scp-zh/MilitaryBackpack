@@ -6,9 +6,9 @@ import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import net.p3pp3rf1y.sophisticatedbackpacks.Config;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IUpgradeCountLimitConfig;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeGroup;
@@ -21,7 +21,7 @@ import java.util.Objects;
 public class ModItems {
     public static DeferredRegister<Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM.key(), MilitaryBackpack.MODID);
 
-    public static final EnumMap<Camouflage, RegistryObject<Item>> CAMOUFLAGES
+    public static final EnumMap<Camouflage, DeferredHolder<Item, Item>> CAMOUFLAGES
             = new EnumMap<>(Camouflage.class);
     static {
         for (Camouflage camouflage : Camouflage.values()) {
@@ -32,10 +32,10 @@ public class ModItems {
         }
     }
 
-    public static final RegistryObject<Item> AMMO_RELOAD_UPGRADE
+    public static final DeferredHolder<Item, Item> AMMO_RELOAD_UPGRADE
         = ITEMS.register(
         "ammo_reload_upgrade", () -> {
-            ForgeConfigSpec.IntValue var10002 = Config.SERVER.advancedRefillUpgrade.filterSlots;
+            ModConfigSpec.IntValue var10002 = Config.SERVER.advancedRefillUpgrade.filterSlots;
             Objects.requireNonNull(var10002);
             return new AmmoUpgradeItem(
                 new IUpgradeCountLimitConfig() {

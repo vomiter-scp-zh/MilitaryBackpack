@@ -23,14 +23,14 @@ public class GunMixin {
         throw new UnsupportedOperationException("Implemented via mixin");
     }
 
-    @WrapMethod(method = "getReserveAmmoCount")
+    @WrapMethod(method = "getReserveAmmoCount(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/Item;)I")
     private static int militarybackpack$getReserveAmmoCount(Player player, Item item, Operation<Integer> original){
         int originalValue = original.call(player, item);
         AmmoUpgradeWrapper.requestBackpackSync(player);
         return originalValue + AmmoUpgradeWrapper.processBackpackAmmo(player, Integer.MAX_VALUE, stack ->  SCGCompat.isCompatible(stack, item), ((ammoStack, requestedAmount) -> SCGCompat.consumeAmmoSimulation(ammoStack, item, requestedAmount)));
     }
 
-    @WrapMethod(method = "findAmmoStack")
+    @WrapMethod(method = "findAmmoStack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/Item;)[Lnet/minecraft/world/item/ItemStack;")
     private static ItemStack[] militarybackpack$findAmmoStack(Player player, Item item, Operation<ItemStack[]> original){
         List<ItemStack> originalStacks = new ArrayList<>(Arrays.asList(original.call(player, item)));
         if (player.level().isClientSide) {
@@ -40,10 +40,23 @@ public class GunMixin {
         return originalStacks.toArray(ItemStack[]::new);
     }
 
-    @WrapMethod(method = "findAmmo")
+    @WrapMethod(method = "findAmmo(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/Item;)Ltop/ribs/scguns/common/AmmoContext;")
     private static AmmoContext militarybackpack$findAmmo(Player player, Item item, Operation<AmmoContext> original){
         var originalContext = original.call(player, item);
         if(!originalContext.stack().isEmpty()) return originalContext;
         return SCGCompat.findAmmo(player, item);
+    }
+
+    @WrapMethod(
+            method = "findAmmo(Lnet/minecraft/world/entity/player/Player;Ltop/ribs/scguns/common/Gun;)Ltop/ribs/scguns/common/AmmoContext;"
+    )
+    private static AmmoContext militarybackpack$findAmmoByGun(Player player, Gun gun, Operation<AmmoContext> original) {
+        AmmoContext originalContext = original.call(player, gun);
+
+        if (!originalContext.stack().isEmpty()) {
+            return originalContext;
+        }
+
+        return SCGCompat.findAmmo(player, gun);
     }
 }

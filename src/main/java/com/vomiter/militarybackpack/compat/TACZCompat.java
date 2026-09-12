@@ -3,16 +3,15 @@ package com.vomiter.militarybackpack.compat;
 import com.tacz.guns.api.item.IAmmo;
 import com.tacz.guns.api.item.IAmmoBox;
 import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeWrapper;
-import com.vomiter.militarybackpack.compat.taczmagazines.TACZMagazinesCompat;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 public class TACZCompat {
 
     public static boolean isCompatible(ItemStack gun, ItemStack ammoStack){
-        if (ModList.get().isLoaded("taczmagazines")
-                && TACZMagazinesCompat.excludesLooseAmmo(gun, ammoStack)) return false;
+        //if (ModList.get().isLoaded("taczmagazines")
+        //        && TACZMagazinesCompat.excludesLooseAmmo(gun, ammoStack)) return false;
         if (ammoStack.getItem() instanceof IAmmo iAmmo){
             return iAmmo.isAmmoOfGun(gun, ammoStack);
         } else if (ammoStack.getItem() instanceof IAmmoBox iAmmoBox) {
