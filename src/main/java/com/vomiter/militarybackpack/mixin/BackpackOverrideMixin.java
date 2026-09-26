@@ -23,7 +23,7 @@ public class BackpackOverrideMixin {
     /*
     for item renderer. return the baked model built in BackpackBakedModelMixin#militarybackpack$init
      */
-    @Inject(method = "resolve", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "resolve", at = @At("RETURN"), cancellable = true)
     private void militarybackpack$resolve(
             BakedModel model,
             ItemStack stack,
