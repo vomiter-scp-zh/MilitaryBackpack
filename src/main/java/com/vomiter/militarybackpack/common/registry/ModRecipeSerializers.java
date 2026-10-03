@@ -20,7 +20,8 @@ public final class ModRecipeSerializers {
             > CAMOUFLAGE_BACKPACK =
             SERIALIZERS.register(
                     "camouflage_backpack",
-                    CamouflageBackpackRecipe.Serializer::new
+                    () -> new RecipeSerializer<>(CamouflageBackpackRecipe.Serializer.CODEC,
+                            CamouflageBackpackRecipe.Serializer.STREAM_CODEC)
             );
 
     public static final Supplier<
@@ -28,6 +29,7 @@ public final class ModRecipeSerializers {
             > CLEAR_CAMOUFLAGE_STONECUTTING =
             SERIALIZERS.register(
                     "clear_camouflage_stonecutting",
-                    ClearCamouflageStonecuttingRecipe.Serializer::new
+                    () -> new RecipeSerializer<>(ClearCamouflageStonecuttingRecipe.Serializer.CODEC,
+                            ClearCamouflageStonecuttingRecipe.Serializer.STREAM_CODEC)
             );
 }

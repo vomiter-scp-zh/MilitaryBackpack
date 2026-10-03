@@ -3,36 +3,38 @@ package com.vomiter.militarybackpack.common.camouflage;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.vomiter.militarybackpack.common.registry.ModRecipeSerializers;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 public class CamouflageBackpackRecipe extends ShapelessRecipe {
     private final Camouflage camouflage;
     private final Ingredient camouflageIngredient;
     private final Ingredient backpackIngredient;
-    private final ItemStack recipeResult;
+    private final ItemStackTemplate recipeResult;
 
     public CamouflageBackpackRecipe(Camouflage camouflage, Ingredient camouflageIngredient,
-            Ingredient backpackIngredient, ItemStack result) {
-        super("", CraftingBookCategory.MISC, result, createIngredients(camouflageIngredient, backpackIngredient));
+            Ingredient backpackIngredient, ItemStackTemplate result) {
+        super(new Recipe.CommonInfo(true),
+                new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
+                result, List.of(camouflageIngredient, backpackIngredient));
         this.camouflage = camouflage;
         this.camouflageIngredient = camouflageIngredient;
         this.backpackIngredient = backpackIngredient;
         this.recipeResult = result;
-    }
-
-    private static NonNullList<Ingredient> createIngredients(Ingredient camouflageIngredient, Ingredient backpackIngredient) {
-        NonNullList<Ingredient> ingredients = NonNullList.withSize(2, Ingredient.EMPTY);
-        ingredients.set(0, camouflageIngredient);
-        ingredients.set(1, backpackIngredient);
-        return ingredients;
     }
 
     private ItemStack findBackpack(CraftingInput input) {
@@ -51,7 +53,7 @@ public class CamouflageBackpackRecipe extends ShapelessRecipe {
     }
 
     @Override
-    public @NotNull ItemStack assemble(CraftingInput input, @NotNull HolderLookup.Provider registries) {
+    public @NotNull ItemStack assemble(CraftingInput input) {
         ItemStack backpack = findBackpack(input);
         if (backpack.isEmpty()) {
             return ItemStack.EMPTY;
@@ -62,8 +64,11 @@ public class CamouflageBackpackRecipe extends ShapelessRecipe {
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
-        return ModRecipeSerializers.CAMOUFLAGE_BACKPACK.get();
+    @SuppressWarnings("unchecked")
+    public RecipeSerializer<ShapelessRecipe> getSerializer() {
+        // ShapelessRecipe fixes the generic return type; the registered codec decodes this subclass.
+        return (RecipeSerializer<ShapelessRecipe>) (RecipeSerializer<?>)
+                ModRecipeSerializers.CAMOUFLAGE_BACKPACK.get();
     }
 
     public Camouflage getCamouflage() {
@@ -78,26 +83,26 @@ public class CamouflageBackpackRecipe extends ShapelessRecipe {
         return backpackIngredient;
     }
 
-    public ItemStack getRecipeResult() {
+    public ItemStackTemplate getRecipeResult() {
         return recipeResult;
     }
 
-    public static final class Serializer implements RecipeSerializer<CamouflageBackpackRecipe> {
-        private static final MapCodec<CamouflageBackpackRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    public static final class Serializer {
+        public static final MapCodec<CamouflageBackpackRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Camouflage.CODEC.fieldOf("camouflage").forGetter(CamouflageBackpackRecipe::getCamouflage),
-                Ingredient.CODEC_NONEMPTY.fieldOf("camouflage_ingredient").forGetter(CamouflageBackpackRecipe::getCamouflageIngredient),
-                Ingredient.CODEC_NONEMPTY.fieldOf("backpack").forGetter(CamouflageBackpackRecipe::getBackpackIngredient),
-                ItemStack.CODEC.fieldOf("result").forGetter(CamouflageBackpackRecipe::getRecipeResult)
+                Ingredient.CODEC.fieldOf("camouflage_ingredient").forGetter(CamouflageBackpackRecipe::getCamouflageIngredient),
+                Ingredient.CODEC.fieldOf("backpack").forGetter(CamouflageBackpackRecipe::getBackpackIngredient),
+                ItemStackTemplate.CODEC.fieldOf("result").forGetter(CamouflageBackpackRecipe::getRecipeResult)
         ).apply(instance, CamouflageBackpackRecipe::new));
 
-        private static final StreamCodec<RegistryFriendlyByteBuf, CamouflageBackpackRecipe> STREAM_CODEC = new StreamCodec<>() {
+        public static final StreamCodec<RegistryFriendlyByteBuf, CamouflageBackpackRecipe> STREAM_CODEC = new StreamCodec<>() {
             @Override
             public CamouflageBackpackRecipe decode(RegistryFriendlyByteBuf buffer) {
                 return new CamouflageBackpackRecipe(
                         buffer.readEnum(Camouflage.class),
                         Ingredient.CONTENTS_STREAM_CODEC.decode(buffer),
                         Ingredient.CONTENTS_STREAM_CODEC.decode(buffer),
-                        ItemStack.STREAM_CODEC.decode(buffer)
+                        ItemStackTemplate.STREAM_CODEC.decode(buffer)
                 );
             }
 
@@ -106,18 +111,11 @@ public class CamouflageBackpackRecipe extends ShapelessRecipe {
                 buffer.writeEnum(recipe.camouflage);
                 Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.camouflageIngredient);
                 Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.backpackIngredient);
-                ItemStack.STREAM_CODEC.encode(buffer, recipe.recipeResult);
+                ItemStackTemplate.STREAM_CODEC.encode(buffer, recipe.recipeResult);
             }
         };
 
-        @Override
-        public MapCodec<CamouflageBackpackRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, CamouflageBackpackRecipe> streamCodec() {
-            return STREAM_CODEC;
+        private Serializer() {
         }
     }
 }

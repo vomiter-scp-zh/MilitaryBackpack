@@ -4,36 +4,39 @@ import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.common.camouflage.Camouflage;
 import com.vomiter.militarybackpack.common.camouflage.CamouflageUtil;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.Tags;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
+
+import static com.vomiter.militarybackpack.common.registry.ModItems.AMMO_RELOAD_UPGRADE;
+import static com.vomiter.militarybackpack.common.registry.ModItems.CAMOUFLAGES;
 
 public class ModRecipeProvider extends RecipeProvider {
-    public ModRecipeProvider(PackOutput p_248933_, CompletableFuture<HolderLookup.Provider> registries) {
-        super(p_248933_, registries);
+    public ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
     }
 
-    void makeCamouflage(
+    private void makeCamouflage(
             Ingredient item1,
             Ingredient item2,
             Ingredient item3,
             Camouflage camouflage,
             RecipeOutput output
     ){
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, com.vomiter.militarybackpack.common.registry.ModItems.CAMOUFLAGES.get(camouflage).get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, CAMOUFLAGES.get(camouflage).get())
                 .pattern(" a ")
                 .pattern("blc")
                 .pattern(" s ")
@@ -43,14 +46,14 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('l', Tags.Items.LEATHERS)
                 .define('s', Items.SLIME_BALL)
                 .unlockedBy("air", has(Items.AIR))
-                .save(output, MilitaryBackpack.modLoc("make_camouflage_" + camouflage.name().toLowerCase(Locale.ROOT)));
+                .save(output, ResourceKey.create(Registries.RECIPE,
+                        MilitaryBackpack.modLoc("make_camouflage_" + camouflage.getSerializedName())));
     }
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput output) {
+    protected void buildRecipes() {
 
-        assert com.vomiter.militarybackpack.common.registry.ModItems.AMMO_RELOAD_UPGRADE.getId() != null;
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC ,com.vomiter.militarybackpack.common.registry.ModItems.AMMO_RELOAD_UPGRADE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, AMMO_RELOAD_UPGRADE.get())
                 .pattern(" F ")
                 .pattern("IRI")
                 .pattern("GGG")
@@ -59,12 +62,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('R', ModItems.ADVANCED_REFILL_UPGRADE.get())
                 .define('G', Items.GUNPOWDER)
                 .unlockedBy("air", has(Items.AIR))
-                .save(output, com.vomiter.militarybackpack.common.registry.ModItems.AMMO_RELOAD_UPGRADE.getId());
+                .save(output);
 
         makeCamouflage(
                 Ingredient.of(Items.GREEN_DYE),
-                Ingredient.of(ItemTags.SAPLINGS),
-                Ingredient.of(ItemTags.DIRT),
+                Ingredient.of(items.getOrThrow(ItemTags.SAPLINGS)),
+                Ingredient.of(items.getOrThrow(ItemTags.DIRT)),
                 Camouflage.JUNGLE,
                 output
         );
@@ -124,15 +127,31 @@ public class ModRecipeProvider extends RecipeProvider {
                 CamouflageBackpackRecipeBuilder
                         .camouflageBackpack(
                                 camouflage,
-                                Ingredient.of(CamouflageUtil.getItemTag(camouflage)),
+                                Ingredient.of(items.getOrThrow(CamouflageUtil.getItemTag(camouflage))),
                                 Ingredient.of(backpack.get()),
                                 resultItem
-                        ).save(output, MilitaryBackpack.modLoc(
+                        ).save(output, ResourceKey.create(Registries.RECIPE, MilitaryBackpack.modLoc(
                                 camouflage.name().toLowerCase(Locale.ROOT)
                                 + "/" +
                                 backpack.getId().getPath()
-                        ));
+                        )));
             }
         });
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+            super(output, registries);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+            return new ModRecipeProvider(registries, output);
+        }
+
+        @Override
+        public String getName() {
+            return "Military Backpack Recipes";
+        }
     }
 }
