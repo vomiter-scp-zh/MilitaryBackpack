@@ -35,9 +35,9 @@ dependencies {
     runtimeOnly "curse.maven:tacz-1-21-1-1353462:8547439"
 
     compileOnly "curse.maven:vics-point-blank-961053:8855569"
-    compileOnly "curse.maven:geckolib-388172:8350073"
+    compileOnly "curse.maven:geckolib-388172:8893490"
     runtimeOnly "curse.maven:vics-point-blank-961053:8855569"
-    runtimeOnly "curse.maven:geckolib-388172:8350073"
+    runtimeOnly "curse.maven:geckolib-388172:8893490"
 
     //implementation "curse.maven:just-enough-guns-for-neoforge-1376657:8580758"
     runtimeOnly "curse.maven:framework-549225:7530361"
@@ -46,6 +46,9 @@ dependencies {
 
     implementation "curse.maven:curios-309927:6529130"
     implementation "curse.maven:jei-238222:8857687"
+
+    implementation "curse.maven:irons-lib-1492763:8973642"
+    implementation "curse.maven:irons-artifice-1650193:8974634"
 }
 
 // Example configuration to allow publishing using the maven-publish plugin

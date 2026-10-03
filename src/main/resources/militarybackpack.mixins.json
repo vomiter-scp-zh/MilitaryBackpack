@@ -8,6 +8,7 @@
   "mixins": [
     "BackpackItemMixin",
     "compat.ItemStackMixin",
+    "compat.irons.GunPlayManagerMixin",
     "compat.scg.GunMixin",
     "compat.scg.ItemStackSCGMixin",
     "compat.scg.ReloadTrackerAccessor",
