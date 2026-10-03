@@ -3,7 +3,6 @@ package com.vomiter.militarybackpack.common.camouflage;
 import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.common.registry.ModDataComponents;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.Tag;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -29,10 +28,13 @@ public final class CamouflageUtil {
         String value = stack.get(ModDataComponents.CAMOUFLAGE);
         if (value == null) {
             var customData = stack.get(DataComponents.CUSTOM_DATA);
-            if (customData == null || !customData.copyTag().contains(CAMOUFLAGE_KEY, Tag.TAG_STRING)) {
+            if (customData == null) {
                 return Optional.empty();
             }
-            value = customData.copyTag().getString(CAMOUFLAGE_KEY);
+            value = customData.copyTag().getString(CAMOUFLAGE_KEY).orElse(null);
+            if (value == null) {
+                return Optional.empty();
+            }
         }
 
         try {

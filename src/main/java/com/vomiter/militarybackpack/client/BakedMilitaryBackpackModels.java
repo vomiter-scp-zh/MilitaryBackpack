@@ -2,32 +2,25 @@ package com.vomiter.militarybackpack.client;
 
 import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.common.camouflage.Camouflage;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.Identifier;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 
-public class BakedMilitaryBackpackModels {
+public final class BakedMilitaryBackpackModels {
     public enum ModelPart {
         RIGHT_POUCH,
         LEFT_POUCH,
         STRAPS,
         FRONT_POUCH,
-        BASE,
+        BASE
     }
 
-    private static final Map<Identifier, BakedModel> BAKED_MODELS = new HashMap<>();
-    public static void putModel(Identifier key, BakedModel model){
-        BAKED_MODELS.put(key, model);
+    private BakedMilitaryBackpackModels() {
     }
-    public static BakedModel getModel(Identifier key) {
-        return BAKED_MODELS.get(key);
-    }
-    public static Identifier getLoc(Camouflage camouflage, ModelPart part){
+
+    public static Identifier getLoc(Camouflage camouflage, ModelPart part) {
         return MilitaryBackpack.modLoc(
-                "block/" + camouflage.name().toLowerCase(Locale.ROOT)
+                "block/" + camouflage.getSerializedName()
                         + "/backpack_" + part.name().toLowerCase(Locale.ROOT));
     }
 }

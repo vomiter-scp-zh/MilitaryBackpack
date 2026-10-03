@@ -1,5 +1,6 @@
 package com.vomiter.militarybackpack.mixin;
 
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -17,11 +18,11 @@ public final class MilitaryBackpackMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.contains(".compat.")){
-            if (mixinClassName.contains(".compat.taczmagazines.") && LoadingModList.get().getModFileById("taczmagazines") == null){
+            if (mixinClassName.contains(".compat.taczmagazines.") && FMLLoader.getCurrent().getLoadingModList().getModFileById("taczmagazines") == null){
                 return false;
             }
             if (mixinClassName.contains("compat.tacz_no_magazine")){
-                return LoadingModList.get().getModFileById("tacz") != null && LoadingModList.get().getModFileById("taczmagazines") == null;
+                return FMLLoader.getCurrent().getLoadingModList().getModFileById("tacz") != null && FMLLoader.getCurrent().getLoadingModList().getModFileById("taczmagazines") == null;
             }
         }
         return true;

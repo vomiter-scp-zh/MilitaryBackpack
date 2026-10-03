@@ -1,20 +1,16 @@
 package com.vomiter.militarybackpack.client;
 
 import com.vomiter.militarybackpack.common.camouflage.Camouflage;
-import net.minecraft.client.resources.model.BakedModel;
-import net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackDynamicModel;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackBlockModel;
+
+import java.util.Map;
 
 public interface BackpackModelsExtension {
-    void militarybackpack$replaceModel(
-            String partName,
-            BakedModel replacement
-    );
+    Map<BackpackBlockModel.ModelPart, QuadCollection> militarybackpack$getModels();
 
-    BackpackDynamicModel.BackpackBakedModel militarybackpack$get(
-            Camouflage camouflage
-    );
+    BackpackBlockModel.BlockStateModel militarybackpack$get(Camouflage camouflage);
 
-    Boolean militarybackpack$isCamouflage();
-
-    void militarybackpack$copy(BackpackDynamicModel.BackpackBakedModel other);
+    void militarybackpack$setCamouflages(
+            Map<Camouflage, BackpackBlockModel.BlockStateModel> camouflages);
 }

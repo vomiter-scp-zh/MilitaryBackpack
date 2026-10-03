@@ -1,54 +1,70 @@
 package com.vomiter.militarybackpack.mixin;
 
+import com.vomiter.militarybackpack.client.BackpackModelsExtension;
 import com.vomiter.militarybackpack.client.BakedMilitaryBackpackModels;
 import com.vomiter.militarybackpack.common.camouflage.Camouflage;
-import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackDynamicModel;
+import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackBlockModel;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Collections;
+import java.util.EnumMap;
 import java.util.Map;
-import java.util.function.Function;
 
-@Mixin(value = BackpackDynamicModel.class, remap = false)
+@Mixin(value = BackpackBlockModel.class, remap = false)
 public abstract class BackpackDynamicModelMixin {
-    @Inject(method = "bake", at = @At("HEAD"))
-    private void militarybackpack$bakeCamouflageModels(
-            IGeometryBakingContext context,
-            ModelBaker baker,
-            Function<Material, TextureAtlasSprite> spriteGetter,
-            ModelState modelTransform,
-            ItemOverrides overrides,
-            CallbackInfoReturnable<BakedModel> cir) {
+    @Shadow
+    @Final
+    private ItemTransforms itemTransforms;
+
+    // Models must enter the dependency graph before baking, including textures.
+    @Inject(method = "resolveDependencies", at = @At("TAIL"))
+    private void militarybackpack$resolveCamouflages(
+            ResolvableModel.Resolver resolver, CallbackInfo ci) {
         for (Camouflage camouflage : Camouflage.values()) {
-            for (BakedMilitaryBackpackModels.ModelPart modelPart : BakedMilitaryBackpackModels.ModelPart.values()) {
-                var modelLocation = BakedMilitaryBackpackModels.getLoc(camouflage, modelPart);
-                BlockModel blockModel = new BlockModel(
-                        modelLocation,
-                        Collections.emptyList(),
-                        Map.of(),
-                        true,
-                        null,
-                        ItemTransforms.NO_TRANSFORMS,
-                        Collections.emptyList()
-                );
-                blockModel.resolveParents(baker::getModel);
-                BakedModel bakedModel = blockModel.bake(baker, spriteGetter, modelTransform);
-                if (bakedModel != null) {
-                    BakedMilitaryBackpackModels.putModel(modelLocation, bakedModel);
-                }
+            for (BakedMilitaryBackpackModels.ModelPart part
+                    : BakedMilitaryBackpackModels.ModelPart.values()) {
+                resolver.markDependency(BakedMilitaryBackpackModels.getLoc(camouflage, part));
             }
         }
+    }
+
+    @Inject(method = "bakeBlockStateModel", at = @At("RETURN"))
+    private void militarybackpack$bakeCamouflageModels(
+            ModelBaker baker, ResolvedModel resolvedModel, ModelState modelState,
+            CallbackInfoReturnable<BackpackBlockModel.BlockStateModel> cir) {
+        BackpackBlockModel.BlockStateModel original = cir.getReturnValue();
+        Map<BackpackBlockModel.ModelPart, QuadCollection> originalParts =
+                ((BackpackModelsExtension) (Object) original).militarybackpack$getModels();
+        Map<Camouflage, BackpackBlockModel.BlockStateModel> variants =
+                new EnumMap<>(Camouflage.class);
+
+        for (Camouflage camouflage : Camouflage.values()) {
+            Map<BackpackBlockModel.ModelPart, QuadCollection> parts =
+                    new EnumMap<>(BackpackBlockModel.ModelPart.class);
+            parts.putAll(originalParts);
+            for (BakedMilitaryBackpackModels.ModelPart part
+                    : BakedMilitaryBackpackModels.ModelPart.values()) {
+                ResolvedModel model = baker.getModel(
+                        BakedMilitaryBackpackModels.getLoc(camouflage, part));
+                parts.put(BackpackBlockModel.ModelPart.valueOf(part.name()),
+                        model.bakeTopGeometry(model.getTopTextureSlots(), baker, modelState));
+            }
+            // Each bake keeps its own rotation, tier parts, fluid caches and reload lifetime.
+            variants.put(camouflage, new BackpackBlockModel.BlockStateModel(
+                    Map.copyOf(parts), modelState, itemTransforms, original.particleMaterial()));
+        }
+        ((BackpackModelsExtension) (Object) original)
+                .militarybackpack$setCamouflages(Map.copyOf(variants));
     }
 }

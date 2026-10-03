@@ -10,6 +10,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
@@ -48,7 +50,7 @@ public final class MilitaryBackpackCommand {
                         )
                         .then(
                                 Commands.literal("set")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.ADMINS)))
                                         .then(
                                                 Commands.argument("camouflage", StringArgumentType.word())
                                                         .suggests((context, builder) ->
