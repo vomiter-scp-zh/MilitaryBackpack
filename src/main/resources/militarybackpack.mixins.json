@@ -9,13 +9,6 @@
     "BackpackItemMixin",
     "compat.ItemStackMixin",
     "compat.irons.GunPlayManagerMixin",
-    "compat.scg.GunMixin",
-    "compat.scg.ItemStackSCGMixin",
-    "compat.scg.ReloadTrackerAccessor",
-    "compat.scg.ReloadTrackerMixin",
-    "compat.tacz.AbstractGunItemMixin",
-    "compat.tacz.LivingEntityReloadMixin",
-    "compat.tacz.ModernKineticGunScriptAPIMixin",
     "compat.vanilla.PlayerMixin",
     "compat.vanilla.ProjectileWeaponItemMixin",
     "compat.vic.GunItemMixin",
@@ -29,9 +22,7 @@
     "BackpackBlockEntityRendererMixin",
     "BackpackDynamicModelLoaderAccessor",
     "BackpackDynamicModelMixin",
-    "BackpackOverrideMixin",
-    "compat.tacz.GunHudOverlayMixin",
-    "compat.tacz.LocalPlayerShootMixin"
+    "BackpackOverrideMixin"
   ],
   "injectors": {
     "defaultRequire": 1
