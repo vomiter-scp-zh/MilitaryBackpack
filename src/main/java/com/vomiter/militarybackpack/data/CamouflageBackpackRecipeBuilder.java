@@ -6,7 +6,7 @@ import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -65,9 +65,9 @@ public class CamouflageBackpackRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public void save(RecipeOutput recipeOutput, ResourceLocation resourceLocation) {
+    public void save(RecipeOutput recipeOutput, Identifier Identifier) {
         recipeOutput.accept(
-                resourceLocation,
+                Identifier,
                 new CamouflageBackpackRecipe(camouflage, camouflageIngredient, backpackIngredient, result),
                 null
         );

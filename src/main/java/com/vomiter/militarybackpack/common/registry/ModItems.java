@@ -4,7 +4,7 @@ import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.common.camouflage.Camouflage;
 import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeItem;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -40,7 +40,7 @@ public class ModItems {
             return new AmmoUpgradeItem(
                 new IUpgradeCountLimitConfig() {
                     @Override
-                    public int getMaxUpgradesPerStorage(String s, @Nullable ResourceLocation resourceLocation) {
+                    public int getMaxUpgradesPerStorage(String s, @Nullable Identifier Identifier) {
                         return Integer.MAX_VALUE;
                     }
 
@@ -49,6 +49,7 @@ public class ModItems {
                         return Integer.MAX_VALUE;
                     }
                 },
+                new Item.Properties(),
                 var10002::get);
 
         }

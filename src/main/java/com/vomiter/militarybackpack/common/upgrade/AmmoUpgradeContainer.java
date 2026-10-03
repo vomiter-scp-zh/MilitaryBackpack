@@ -6,27 +6,28 @@ import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerBase;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogic;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogicContainer;
+import org.jetbrains.annotations.NotNull;
 
 public class AmmoUpgradeContainer extends UpgradeContainerBase<
-        AmmoUpgradeWrapper,
-        AmmoUpgradeContainer
+        @NotNull AmmoUpgradeWrapper,
+        @NotNull AmmoUpgradeContainer
         > {
     public static final UpgradeContainerType<
-            AmmoUpgradeWrapper,
-            AmmoUpgradeContainer
+            @NotNull AmmoUpgradeWrapper,
+            @NotNull AmmoUpgradeContainer
             > CONTAINER_TYPE = new UpgradeContainerType<>(
             AmmoUpgradeContainer::new
     );
 
-    private final FilterLogicContainer<FilterLogic> filterLogicContainer;
+    private final FilterLogicContainer<@NotNull FilterLogic> filterLogicContainer;
 
     public AmmoUpgradeContainer(
             Player player,
             int containerId,
             AmmoUpgradeWrapper wrapper,
             UpgradeContainerType<
-                    AmmoUpgradeWrapper,
-                    AmmoUpgradeContainer
+                    @NotNull AmmoUpgradeWrapper,
+                    @NotNull AmmoUpgradeContainer
                     > type
     ) {
         super(player, containerId, wrapper, type);
@@ -38,12 +39,12 @@ public class AmmoUpgradeContainer extends UpgradeContainerBase<
         );
     }
 
-    public FilterLogicContainer<FilterLogic> getFilterLogicContainer() {
+    public FilterLogicContainer<@NotNull FilterLogic> getFilterLogicContainer() {
         return filterLogicContainer;
     }
 
     @Override
-    public void handlePacket(CompoundTag data) {
+    public void handlePacket(@NotNull CompoundTag data) {
         filterLogicContainer.handlePacket(data);
     }
 }

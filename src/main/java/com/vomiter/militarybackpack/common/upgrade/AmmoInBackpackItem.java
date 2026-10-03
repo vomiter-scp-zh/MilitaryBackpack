@@ -1,9 +1,9 @@
 package com.vomiter.militarybackpack.common.upgrade;
 
-import net.p3pp3rf1y.sophisticatedcore.inventory.ITrackedContentsItemHandler;
+import net.p3pp3rf1y.sophisticatedcore.inventory.ITrackedContentsItemResourceHandler;
 
 public interface AmmoInBackpackItem {
-    void militarybackpack$mark(ITrackedContentsItemHandler b);
+    void militarybackpack$mark(ITrackedContentsItemResourceHandler b);
 
-    ITrackedContentsItemHandler militarybackpack$getMark();
+    ITrackedContentsItemResourceHandler militarybackpack$getMark();
 }

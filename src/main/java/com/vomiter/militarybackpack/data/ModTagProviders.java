@@ -9,7 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
@@ -54,7 +54,7 @@ public class ModTagProviders {
         public ItemTags(BlockTags blockTags) {
             super(output, lookupProvider, blockTags.contentsGetter(), MilitaryBackpack.MODID, helper);
         }
-        static TagKey<Item> create(ResourceLocation id){
+        static TagKey<Item> create(Identifier id){
             return TagKey.create(
                     Registries.ITEM,
                     id

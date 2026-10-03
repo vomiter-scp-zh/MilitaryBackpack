@@ -1,15 +1,18 @@
 package com.vomiter.militarybackpack.common.upgrade;
 
 import com.vomiter.militarybackpack.network.ModNetwork;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.IBackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
-import net.p3pp3rf1y.sophisticatedcore.inventory.ITrackedContentsItemHandler;
+import net.p3pp3rf1y.sophisticatedcore.inventory.ITrackedContentsItemResourceHandler;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogic;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IFilteredUpgrade;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
@@ -27,7 +30,7 @@ public class AmmoUpgradeWrapper
         extends UpgradeWrapperBase<AmmoUpgradeWrapper, AmmoUpgradeItem>
         implements IFilteredUpgrade {
 
-    public static ThreadLocal<ITrackedContentsItemHandler> backpackAmmoContext = new ThreadLocal<>();
+    public static ThreadLocal<ITrackedContentsItemResourceHandler> backpackAmmoContext = new ThreadLocal<>();
     private final FilterLogic filterLogic;
 
     public AmmoUpgradeWrapper(IStorageWrapper storageWrapper, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
@@ -106,7 +109,7 @@ public class AmmoUpgradeWrapper
         runOnBackpack(player, ((backpackWrapper) -> {
             var inv = backpackWrapper.getInventoryForUpgradeProcessing();
             var upgrades = backpackWrapper.getUpgradeHandler().getTypeWrappers(AmmoUpgradeItem.TYPE);
-            for (int i = 0; i < inv.getSlots(); i++) {
+            for (int i = 0; i < inv.size(); i++) {
                 ItemStack stack = inv.getStackInSlot(i);
                 if (!allowedByFilter(upgrades, stack)){
                     continue;
@@ -164,8 +167,8 @@ public class AmmoUpgradeWrapper
                 return false;
             }
 
-            ITrackedContentsItemHandler inventory = backpackWrapper.getInventoryForUpgradeProcessing();
-            for (int slot = 0; slot < inventory.getSlots() && remaining.get() > 0; slot++) {
+            ITrackedContentsItemResourceHandler inventory = backpackWrapper.getInventoryForUpgradeProcessing();
+            for (int slot = 0; slot < inventory.size() && remaining.get() > 0; slot++) {
                 ItemStack stack = inventory.getStackInSlot(slot);
 
                 if (!allowedByFilter(upgrades, stack)){
@@ -176,21 +179,26 @@ public class AmmoUpgradeWrapper
                     continue;
                 }
 
-                ItemStack stackToProcess = inventory.extractItem(stack, true);
-                int processedAmount = consumeAmmo.consume(stackToProcess, remaining.get());
-                if (ItemStack.isSameItemSameComponents(stackToProcess, stack) && stackToProcess.getCount() == stack.getCount()){
-                    //pass
-                } else {
-                    inventory.extractItem(stack, false);
-                    inventory.insertItem(slot, stackToProcess, false);
-                }
+                ItemResource resource = ItemResource.of(stack);
+                try(Transaction transaction = Transaction.openRoot()){
+                    int countToProcess = inventory.extract(resource, stack.count(), transaction);
+                    ItemStack stackToProcess = resource.toStack().copyWithCount(countToProcess);
+                    int processedAmount = consumeAmmo.consume(stackToProcess, remaining.get());
+                    if (ItemStack.isSameItemSameComponents(stackToProcess, stack) && stackToProcess.getCount() == stack.getCount()){
+                        //pass
+                    } else {
+                        inventory.extract(resource, stack.count(), transaction);
+                        inventory.insert(slot, resource, countToProcess - processedAmount, transaction);
+                        transaction.commit();
+                    }
 
-                if (processedAmount <= 0) {
-                    continue;
-                }
+                    if (processedAmount <= 0) {
+                        continue;
+                    }
 
-                processed.addAndGet(processedAmount);
-                remaining.addAndGet(-processedAmount);
+                    processed.addAndGet(processedAmount);
+                    remaining.addAndGet(-processedAmount);
+                }
             }
 
             return remaining.get() <= 0;
@@ -206,7 +214,7 @@ public class AmmoUpgradeWrapper
     }
 
     public static void requestBackpackSync(Player player) {
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             return;
         }
 

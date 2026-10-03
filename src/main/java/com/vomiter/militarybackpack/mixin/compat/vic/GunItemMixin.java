@@ -67,7 +67,7 @@ public abstract class GunItemMixin {
             return;
         }
 
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             AmmoUpgradeWrapper.requestBackpackSync(player);
         }
 
@@ -99,7 +99,7 @@ public abstract class GunItemMixin {
             FireModeInstance fireModeInstance,
             CallbackInfoReturnable<Integer> cir
     ) {
-        if (player.level().isClientSide || player.isCreative()) {
+        if (player.level().isClientSide() || player.isCreative()) {
             return;
         }
 
@@ -118,7 +118,7 @@ public abstract class GunItemMixin {
             return;
         }
 
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             AmmoUpgradeWrapper.requestBackpackSync(player);
         }
 

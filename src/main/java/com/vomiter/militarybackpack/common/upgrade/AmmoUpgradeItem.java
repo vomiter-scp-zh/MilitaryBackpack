@@ -15,10 +15,12 @@ public class AmmoUpgradeItem
 
     private final IntSupplier filterSlotCount;
 
-    public AmmoUpgradeItem(IUpgradeCountLimitConfig upgradeTypeLimitConfig, IntSupplier filterSlotCount) {
-        super(upgradeTypeLimitConfig);
+    public AmmoUpgradeItem(IUpgradeCountLimitConfig upgradeTypeLimitConfig, Properties properties, IntSupplier filterSlotCount) {
+        super(upgradeTypeLimitConfig, properties);
+
         this.filterSlotCount = filterSlotCount;
     }
+
 
     @Override
     public UpgradeType<AmmoUpgradeWrapper> getType() {

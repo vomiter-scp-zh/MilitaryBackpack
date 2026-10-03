@@ -1929,7 +1929,7 @@
 /build/_compileJava_2/net/minecraft/client/resources/model/ModelBakery.class
 /build/_compileJava_2/net/minecraft/client/resources/model/ModelManager$ReloadState.class
 /build/_compileJava_2/net/minecraft/client/resources/model/ModelManager.class
-/build/_compileJava_2/net/minecraft/client/resources/model/ModelResourceLocation.class
+/build/_compileJava_2/net/minecraft/client/resources/model/ModelIdentifier.class
 /build/_compileJava_2/net/minecraft/client/resources/model/ModelState.class
 /build/_compileJava_2/net/minecraft/client/resources/model/MultiPartBakedModel$Builder.class
 /build/_compileJava_2/net/minecraft/client/resources/model/MultiPartBakedModel.class
@@ -1992,9 +1992,9 @@
 /build/_compileJava_2/net/minecraft/client/searchtree/package-info.class
 /build/_compileJava_2/net/minecraft/client/searchtree/PlainTextSearchTree.class
 /build/_compileJava_2/net/minecraft/client/searchtree/RefreshableSearchTree.class
-/build/_compileJava_2/net/minecraft/client/searchtree/ResourceLocationSearchTree$1.class
-/build/_compileJava_2/net/minecraft/client/searchtree/ResourceLocationSearchTree$2.class
-/build/_compileJava_2/net/minecraft/client/searchtree/ResourceLocationSearchTree.class
+/build/_compileJava_2/net/minecraft/client/searchtree/IdentifierSearchTree$1.class
+/build/_compileJava_2/net/minecraft/client/searchtree/IdentifierSearchTree$2.class
+/build/_compileJava_2/net/minecraft/client/searchtree/IdentifierSearchTree.class
 /build/_compileJava_2/net/minecraft/client/searchtree/SearchRegistry$Key.class
 /build/_compileJava_2/net/minecraft/client/searchtree/SearchRegistry$TreeBuilderSupplier.class
 /build/_compileJava_2/net/minecraft/client/searchtree/SearchRegistry$TreeEntry.class
@@ -2238,7 +2238,7 @@
 /build/_compileJava_2/net/minecraft/commands/arguments/ResourceKeyArgument$Info$Template.class
 /build/_compileJava_2/net/minecraft/commands/arguments/ResourceKeyArgument$Info.class
 /build/_compileJava_2/net/minecraft/commands/arguments/ResourceKeyArgument.class
-/build/_compileJava_2/net/minecraft/commands/arguments/ResourceLocationArgument.class
+/build/_compileJava_2/net/minecraft/commands/arguments/IdentifierArgument.class
 /build/_compileJava_2/net/minecraft/commands/arguments/ResourceOrTagArgument$Info$Template.class
 /build/_compileJava_2/net/minecraft/commands/arguments/ResourceOrTagArgument$Info.class
 /build/_compileJava_2/net/minecraft/commands/arguments/ResourceOrTagArgument$ResourceResult.class
@@ -3210,9 +3210,9 @@
 /build/_compileJava_2/net/minecraft/resources/RegistryOps.class
 /build/_compileJava_2/net/minecraft/resources/ResourceKey$InternKey.class
 /build/_compileJava_2/net/minecraft/resources/ResourceKey.class
-/build/_compileJava_2/net/minecraft/resources/ResourceLocation$Dummy.class
-/build/_compileJava_2/net/minecraft/resources/ResourceLocation$Serializer.class
-/build/_compileJava_2/net/minecraft/resources/ResourceLocation.class
+/build/_compileJava_2/net/minecraft/resources/Identifier$Dummy.class
+/build/_compileJava_2/net/minecraft/resources/Identifier$Serializer.class
+/build/_compileJava_2/net/minecraft/resources/Identifier.class
 /build/_compileJava_2/net/minecraft/server/advancements/AdvancementVisibilityEvaluator$Output.class
 /build/_compileJava_2/net/minecraft/server/advancements/AdvancementVisibilityEvaluator$VisibilityRule.class
 /build/_compileJava_2/net/minecraft/server/advancements/AdvancementVisibilityEvaluator.class
@@ -4135,7 +4135,7 @@
 /build/_compileJava_2/net/minecraft/util/ParticleUtils.class
 /build/_compileJava_2/net/minecraft/util/ProgressListener.class
 /build/_compileJava_2/net/minecraft/util/RandomSource.class
-/build/_compileJava_2/net/minecraft/util/ResourceLocationPattern.class
+/build/_compileJava_2/net/minecraft/util/IdentifierPattern.class
 /build/_compileJava_2/net/minecraft/util/SegmentedAnglePrecision.class
 /build/_compileJava_2/net/minecraft/util/SignatureUpdater$Output.class
 /build/_compileJava_2/net/minecraft/util/SignatureUpdater.class
@@ -7434,7 +7434,7 @@
 /build/_compileJava_2/net/minecraft/Optionull.class
 /build/_compileJava_2/net/minecraft/package-info.class
 /build/_compileJava_2/net/minecraft/ReportedException.class
-/build/_compileJava_2/net/minecraft/ResourceLocationException.class
+/build/_compileJava_2/net/minecraft/IdentifierException.class
 /build/_compileJava_2/net/minecraft/SharedConstants.class
 /build/_compileJava_2/net/minecraft/SystemReport.class
 /build/_compileJava_2/net/minecraft/Util$1.class
@@ -9967,7 +9967,7 @@
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/resources/model/ModelBaker.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/resources/model/ModelBakery.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/resources/model/ModelManager.java
-/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/resources/model/ModelResourceLocation.java
+/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/resources/model/ModelIdentifier.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/resources/model/ModelState.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/resources/model/MultiPartBakedModel.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/resources/model/package-info.java
@@ -10017,7 +10017,7 @@
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/searchtree/package-info.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/searchtree/PlainTextSearchTree.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/searchtree/RefreshableSearchTree.java
-/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/searchtree/ResourceLocationSearchTree.java
+/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/searchtree/IdentifierSearchTree.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/searchtree/SearchRegistry.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/searchtree/SearchTree.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/client/searchtree/SuffixArray.java
@@ -10150,7 +10150,7 @@
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/commands/arguments/RangeArgument.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/commands/arguments/ResourceArgument.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/commands/arguments/ResourceKeyArgument.java
-/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/commands/arguments/ResourceLocationArgument.java
+/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/commands/arguments/IdentifierArgument.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/commands/arguments/ResourceOrTagArgument.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/commands/arguments/ResourceOrTagKeyArgument.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/commands/arguments/ScoreboardSlotArgument.java
@@ -10763,7 +10763,7 @@
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/resources/RegistryFixedCodec.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/resources/RegistryOps.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/resources/ResourceKey.java
-/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/resources/ResourceLocation.java
+/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/resources/Identifier.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/server/advancements/AdvancementVisibilityEvaluator.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/server/advancements/package-info.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/server/bossevents/CustomBossEvent.java
@@ -11446,7 +11446,7 @@
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/util/ParticleUtils.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/util/ProgressListener.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/util/RandomSource.java
-/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/util/ResourceLocationPattern.java
+/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/util/IdentifierPattern.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/util/SegmentedAnglePrecision.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/util/SignatureUpdater.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/util/SignatureValidator.java
@@ -13575,7 +13575,7 @@
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/Optionull.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/package-info.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/ReportedException.java
-/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/ResourceLocationException.java
+/build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/IdentifierException.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/SharedConstants.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/SystemReport.java
 /build/tmp/.cache/expanded/zip_243139eeb6e35729ca152ea8ee27f052/net/minecraft/Util.java

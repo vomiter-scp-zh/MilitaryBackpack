@@ -6,10 +6,9 @@ import com.vomiter.militarybackpack.common.MilitaryBackpackCommand;
 import com.vomiter.militarybackpack.common.registry.*;
 import com.vomiter.militarybackpack.data.ModDataGenerator;
 import com.vomiter.militarybackpack.network.ModNetwork;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -25,7 +24,7 @@ public class MilitaryBackpack {
     public static final String MODID = "militarybackpack";
     // Directly reference a slf4j logger
     public static final Logger LOGGER = LogUtils.getLogger();
-    public static ResourceLocation modLoc(String path){return ResourceLocation.fromNamespaceAndPath(MODID, path);};
+    public static Identifier modLoc(String path){return Identifier.fromNamespaceAndPath(MODID, path);};
 
     public MilitaryBackpack(ModContainer mod, IEventBus modEventBus) {
         modEventBus.addListener(this::commonSetup);
@@ -39,7 +38,7 @@ public class MilitaryBackpack {
         modEventBus.addListener(ModNetwork::onRegisterPayloads);
         NeoForge.EVENT_BUS.addListener(MilitaryBackpackCommand::register);
 
-        if (FMLEnvironment.dist.isClient()){
+        if (FMLEnvironment.getDist().isClient()){
             modEventBus.addListener(ClientUpgradeTabs::onClientSetup);
         }
     }

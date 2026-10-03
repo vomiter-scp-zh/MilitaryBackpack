@@ -23,7 +23,7 @@ public class ClearCamouflageStonecuttingRecipe extends StonecutterRecipe {
     }
 
     public ClearCamouflageStonecuttingRecipe() {
-        super("", Ingredient.EMPTY, ItemStack.EMPTY);
+        super("", Ingredient.of(), ItemStack.EMPTY);
     }
 
     @Override
