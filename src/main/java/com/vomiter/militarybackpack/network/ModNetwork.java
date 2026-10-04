@@ -25,7 +25,6 @@ public class ModNetwork {
     private static final String PROTOCOL = "1";
 
     public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        // PayloadRegistrar runs handlers on the main thread by default.
         PayloadRegistrar registrar = event.registrar(PROTOCOL);
         registrar.playToServer(MBPSyncRequest.TYPE, MBPSyncRequest.STREAM_CODEC, MBPSyncRequest::handle);
         registrar.playToClient(MBPSyncResponse.TYPE, MBPSyncResponse.STREAM_CODEC, MBPSyncResponse::handle);

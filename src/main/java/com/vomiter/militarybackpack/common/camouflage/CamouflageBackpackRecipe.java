@@ -53,7 +53,7 @@ public class CamouflageBackpackRecipe extends ShapelessRecipe {
     }
 
     @Override
-    public @NotNull ItemStack assemble(CraftingInput input) {
+    public @NotNull ItemStack assemble(@NotNull CraftingInput input) {
         ItemStack backpack = findBackpack(input);
         if (backpack.isEmpty()) {
             return ItemStack.EMPTY;
@@ -65,9 +65,8 @@ public class CamouflageBackpackRecipe extends ShapelessRecipe {
 
     @Override
     @SuppressWarnings("unchecked")
-    public RecipeSerializer<ShapelessRecipe> getSerializer() {
-        // ShapelessRecipe fixes the generic return type; the registered codec decodes this subclass.
-        return (RecipeSerializer<ShapelessRecipe>) (RecipeSerializer<?>)
+    public @NotNull RecipeSerializer<@NotNull ShapelessRecipe> getSerializer() {
+        return (RecipeSerializer<@NotNull ShapelessRecipe>) (RecipeSerializer<?>)
                 ModRecipeSerializers.CAMOUFLAGE_BACKPACK.get();
     }
 
@@ -95,7 +94,7 @@ public class CamouflageBackpackRecipe extends ShapelessRecipe {
                 ItemStackTemplate.CODEC.fieldOf("result").forGetter(CamouflageBackpackRecipe::getRecipeResult)
         ).apply(instance, CamouflageBackpackRecipe::new));
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, CamouflageBackpackRecipe> STREAM_CODEC = new StreamCodec<>() {
+        public static final StreamCodec<@NotNull RegistryFriendlyByteBuf, @NotNull CamouflageBackpackRecipe> STREAM_CODEC = new StreamCodec<>() {
             @Override
             public CamouflageBackpackRecipe decode(RegistryFriendlyByteBuf buffer) {
                 return new CamouflageBackpackRecipe(

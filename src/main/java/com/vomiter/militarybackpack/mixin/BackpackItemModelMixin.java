@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 @Mixin(value = BackpackItemModel.class, remap = false)
-public abstract class BackpackOverrideMixin {
+public abstract class BackpackItemModelMixin {
     @Shadow
     @Final
     private BackpackBlockModel.BlockStateModel baseModel;
@@ -36,24 +36,21 @@ public abstract class BackpackOverrideMixin {
     private List<ItemTintSource> tints;
 
     @Unique
-    private final Map<Camouflage, BackpackItemModel> militarybackpack$itemModels =
-            new EnumMap<>(Camouflage.class);
+    private final Map<Camouflage, BackpackItemModel> militarybackpack$itemModels = new EnumMap<>(Camouflage.class);
 
     @WrapMethod(method = "update")
     private void militarybackpack$updateCamouflage(
             ItemStackRenderState renderState, ItemStack stack, ItemModelResolver resolver,
             ItemDisplayContext context, ClientLevel level, ItemOwner owner, int seed,
             Operation<Void> original) {
+        if (!((Object)baseModel instanceof BackpackModelsExtension extension)) return;
+
         Camouflage camouflage = Camouflage.getCamouflageFromBackpack(stack);
         if (camouflage != null) {
-            BackpackBlockModel.BlockStateModel variant =
-                    ((BackpackModelsExtension) (Object) baseModel).militarybackpack$get(camouflage);
+            BackpackBlockModel.BlockStateModel variant = extension.militarybackpack$get(camouflage);
             if (variant != null) {
                 BackpackItemModel itemModel = militarybackpack$itemModels.computeIfAbsent(
                         camouflage, ignored -> new BackpackItemModel(variant, properties, tints));
-                // This uses the complete upstream update: tints, extents, identity,
-                // fluid/battery data, display items, foil and WORN transforms.
-                // Variant base models have no children, so their update calls original.
                 itemModel.update(renderState, stack, resolver, context, level, owner, seed);
                 return;
             }

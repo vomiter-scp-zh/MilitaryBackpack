@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// In 26.1.2 this is StonecutterMenu's anonymous result Slot, not its input container.
 @Mixin(targets = "net.minecraft.world.inventory.StonecutterMenu$2")
 public abstract class StonecutterSlotMixin extends Slot {
     protected StonecutterSlotMixin(Container container, int slot, int x, int y) {

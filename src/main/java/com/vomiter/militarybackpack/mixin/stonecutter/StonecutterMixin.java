@@ -32,7 +32,6 @@ public abstract class StonecutterMixin {
 
     @Inject(method = "slotsChanged", at = @At("HEAD"))
     private void militarybackpack$migrateLegacyCamouflage(Container container, CallbackInfo ci) {
-        // Component-aware ingredients must also recognize backpacks from older saves.
         CamouflageUtil.get(inputSlot.getItem());
     }
 
@@ -60,15 +59,12 @@ public abstract class StonecutterMixin {
 
     @Inject(method = "setupResultSlot", at = @At("TAIL"))
     private void militarybackpack$setupExtraResult(int index, CallbackInfo ci) {
-        // The recipe holder is now assigned inside a lambda; read the resulting state.
         RecipeHolder<?> recipe = resultContainer.getRecipeUsed();
-        if (recipe == null || !(recipe.value() instanceof ClearCamouflageStonecuttingRecipe)
-                || resultContainer.isEmpty()) {
+        if (recipe == null || !(recipe.value() instanceof ClearCamouflageStonecuttingRecipe) || resultContainer.isEmpty()) {
             return;
         }
         CamouflageUtil.get(inputSlot.getItem()).ifPresent(camouflage ->
                 ((ClearCamouflageStonecuttingRecipe.StonecutterResultSlot) resultContainer)
-                        .militarybackpack$setExtraResult(
-                                ModItems.CAMOUFLAGES.get(camouflage).get().getDefaultInstance()));
+                        .militarybackpack$setExtraResult(ModItems.CAMOUFLAGES.get(camouflage).get().getDefaultInstance()));
     }
 }

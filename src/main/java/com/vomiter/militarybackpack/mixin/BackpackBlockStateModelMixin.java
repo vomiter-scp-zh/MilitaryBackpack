@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 @Mixin(value = BackpackBlockModel.BlockStateModel.class, remap = false)
-public abstract class BackpackBakedModelMixin implements BackpackModelsExtension {
+public abstract class BackpackBlockStateModelMixin implements BackpackModelsExtension {
     @Shadow
     @Final
     private Map<BackpackBlockModel.ModelPart, QuadCollection> models;
@@ -52,12 +52,10 @@ public abstract class BackpackBakedModelMixin implements BackpackModelsExtension
             BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
             List<BlockStateModelPart> parts, CallbackInfo ci) {
         // Variants have no children, so delegation cannot recurse.
-        if (militarybackpack$camouflages.isEmpty() || level == null
-                || !(level.getBlockEntity(pos) instanceof BackpackBlockEntity backpack)) {
+        if (militarybackpack$camouflages.isEmpty() || level == null || !(level.getBlockEntity(pos) instanceof BackpackBlockEntity backpack)) {
             return;
         }
-        Camouflage camouflage = Camouflage.getCamouflageFromBackpack(
-                backpack.getBackpackWrapper().getBackpack());
+        Camouflage camouflage = Camouflage.getCamouflageFromBackpack(backpack.getBackpackWrapper().getBackpack());
         if (camouflage == null) {
             return;
         }

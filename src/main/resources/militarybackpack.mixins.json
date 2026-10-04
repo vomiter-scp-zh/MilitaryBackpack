@@ -18,11 +18,11 @@
   ],
   "client": [
     "BackpackBackedModelAccessor",
-    "BackpackBakedModelMixin",
+    "BackpackBlockStateModelMixin",
     "BackpackBlockEntityRendererMixin",
     "BackpackDynamicModelLoaderAccessor",
-    "BackpackDynamicModelMixin",
-    "BackpackOverrideMixin"
+    "BackpackBlockModelMixin",
+    "BackpackItemModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

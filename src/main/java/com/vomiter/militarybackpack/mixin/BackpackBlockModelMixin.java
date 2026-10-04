@@ -22,18 +22,16 @@ import java.util.EnumMap;
 import java.util.Map;
 
 @Mixin(value = BackpackBlockModel.class, remap = false)
-public abstract class BackpackDynamicModelMixin {
+public abstract class BackpackBlockModelMixin {
     @Shadow
     @Final
     private ItemTransforms itemTransforms;
 
     // Models must enter the dependency graph before baking, including textures.
     @Inject(method = "resolveDependencies", at = @At("TAIL"))
-    private void militarybackpack$resolveCamouflages(
-            ResolvableModel.Resolver resolver, CallbackInfo ci) {
+    private void militarybackpack$resolveCamouflages(ResolvableModel.Resolver resolver, CallbackInfo ci) {
         for (Camouflage camouflage : Camouflage.values()) {
-            for (BakedMilitaryBackpackModels.ModelPart part
-                    : BakedMilitaryBackpackModels.ModelPart.values()) {
+            for (BakedMilitaryBackpackModels.ModelPart part : BakedMilitaryBackpackModels.ModelPart.values()) {
                 resolver.markDependency(BakedMilitaryBackpackModels.getLoc(camouflage, part));
             }
         }
@@ -44,27 +42,30 @@ public abstract class BackpackDynamicModelMixin {
             ModelBaker baker, ResolvedModel resolvedModel, ModelState modelState,
             CallbackInfoReturnable<BackpackBlockModel.BlockStateModel> cir) {
         BackpackBlockModel.BlockStateModel original = cir.getReturnValue();
-        Map<BackpackBlockModel.ModelPart, QuadCollection> originalParts =
-                ((BackpackModelsExtension) (Object) original).militarybackpack$getModels();
-        Map<Camouflage, BackpackBlockModel.BlockStateModel> variants =
-                new EnumMap<>(Camouflage.class);
+        if (!((Object)original instanceof BackpackModelsExtension extension)) return;
+        Map<BackpackBlockModel.ModelPart, QuadCollection> originalParts = extension.militarybackpack$getModels();
+        Map<Camouflage, BackpackBlockModel.BlockStateModel> variants = new EnumMap<>(Camouflage.class);
 
         for (Camouflage camouflage : Camouflage.values()) {
-            Map<BackpackBlockModel.ModelPart, QuadCollection> parts =
-                    new EnumMap<>(BackpackBlockModel.ModelPart.class);
+            Map<BackpackBlockModel.ModelPart, QuadCollection> parts = new EnumMap<>(BackpackBlockModel.ModelPart.class);
             parts.putAll(originalParts);
-            for (BakedMilitaryBackpackModels.ModelPart part
-                    : BakedMilitaryBackpackModels.ModelPart.values()) {
-                ResolvedModel model = baker.getModel(
-                        BakedMilitaryBackpackModels.getLoc(camouflage, part));
-                parts.put(BackpackBlockModel.ModelPart.valueOf(part.name()),
-                        model.bakeTopGeometry(model.getTopTextureSlots(), baker, modelState));
+            for (BakedMilitaryBackpackModels.ModelPart part : BakedMilitaryBackpackModels.ModelPart.values()) {
+                ResolvedModel model = baker.getModel(BakedMilitaryBackpackModels.getLoc(camouflage, part));
+                parts.put(
+                        BackpackBlockModel.ModelPart.valueOf(part.name()),
+                        model.bakeTopGeometry(model.getTopTextureSlots(), baker, modelState)
+                );
             }
             // Each bake keeps its own rotation, tier parts, fluid caches and reload lifetime.
-            variants.put(camouflage, new BackpackBlockModel.BlockStateModel(
-                    Map.copyOf(parts), modelState, itemTransforms, original.particleMaterial()));
+            variants.put(
+                    camouflage,
+                    new BackpackBlockModel.BlockStateModel(
+                            Map.copyOf(parts),
+                            modelState,
+                            itemTransforms,
+                            original.particleMaterial()
+                    ));
         }
-        ((BackpackModelsExtension) (Object) original)
-                .militarybackpack$setCamouflages(Map.copyOf(variants));
+        extension.militarybackpack$setCamouflages(Map.copyOf(variants));
     }
 }
