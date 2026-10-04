@@ -1,17 +1,12 @@
 {
   "type": "militarybackpack:camouflage_backpack",
-  "backpack": {
-    "item": "sophisticatedbackpacks:copper_backpack"
-  },
+  "backpack": "sophisticatedbackpacks:copper_backpack",
   "camouflage": "jungle",
-  "camouflage_ingredient": {
-    "tag": "militarybackpack:jungle_camouflage_ingredients"
-  },
+  "camouflage_ingredient": "#militarybackpack:jungle_camouflage_ingredients",
   "result": {
     "components": {
       "militarybackpack:camouflage": "JUNGLE"
     },
-    "count": 1,
     "id": "sophisticatedbackpacks:copper_backpack"
   }
 }

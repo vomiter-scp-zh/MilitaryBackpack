@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": {
-      "item": "minecraft:gray_dye"
-    },
-    "b": {
-      "item": "minecraft:gravel"
-    },
-    "c": {
-      "item": "minecraft:flint"
-    },
-    "l": {
-      "tag": "c:leathers"
-    },
-    "s": {
-      "item": "minecraft:slime_ball"
-    }
+    "a": "minecraft:gray_dye",
+    "b": "minecraft:gravel",
+    "c": "minecraft:flint",
+    "l": "#c:leathers",
+    "s": "minecraft:slime_ball"
   },
   "pattern": [
     " a ",
@@ -24,7 +14,6 @@
     " s "
   ],
   "result": {
-    "count": 1,
     "id": "militarybackpack:gravel_camouflage"
   }
 }

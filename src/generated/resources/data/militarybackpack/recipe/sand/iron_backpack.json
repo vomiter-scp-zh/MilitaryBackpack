@@ -1,17 +1,12 @@
 {
   "type": "militarybackpack:camouflage_backpack",
-  "backpack": {
-    "item": "sophisticatedbackpacks:iron_backpack"
-  },
+  "backpack": "sophisticatedbackpacks:iron_backpack",
   "camouflage": "sand",
-  "camouflage_ingredient": {
-    "tag": "militarybackpack:sand_camouflage_ingredients"
-  },
+  "camouflage_ingredient": "#militarybackpack:sand_camouflage_ingredients",
   "result": {
     "components": {
       "militarybackpack:camouflage": "SAND"
     },
-    "count": 1,
     "id": "sophisticatedbackpacks:iron_backpack"
   }
 }

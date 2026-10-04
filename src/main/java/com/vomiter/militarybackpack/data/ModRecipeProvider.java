@@ -3,7 +3,9 @@ package com.vomiter.militarybackpack.data;
 import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.common.camouflage.Camouflage;
 import com.vomiter.militarybackpack.common.camouflage.CamouflageUtil;
+import com.vomiter.militarybackpack.common.registry.ModDataComponents;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -13,6 +15,7 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.Tags;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
@@ -122,8 +125,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 ModItems.NETHERITE_BACKPACK
         ).forEach(backpack -> {
             for (Camouflage camouflage : Camouflage.values()) {
-                var resultItem = backpack.get().asItem().getDefaultInstance();
-                CamouflageUtil.set(resultItem, camouflage);
+                var resultItem = new ItemStackTemplate(backpack.get(),
+                        DataComponentPatch.builder()
+                                .set(ModDataComponents.CAMOUFLAGE.get(), camouflage.name())
+                                .build());
                 CamouflageBackpackRecipeBuilder
                         .camouflageBackpack(
                                 camouflage,

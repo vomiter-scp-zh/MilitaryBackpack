@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "F": {
-      "item": "minecraft:fire_charge"
-    },
-    "G": {
-      "item": "minecraft:gunpowder"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "R": {
-      "item": "sophisticatedbackpacks:advanced_refill_upgrade"
-    }
+    "F": "minecraft:fire_charge",
+    "G": "minecraft:gunpowder",
+    "I": "minecraft:iron_ingot",
+    "R": "sophisticatedbackpacks:advanced_refill_upgrade"
   },
   "pattern": [
     " F ",
@@ -21,7 +13,6 @@
     "GGG"
   ],
   "result": {
-    "count": 1,
     "id": "militarybackpack:ammo_reload_upgrade"
   }
 }

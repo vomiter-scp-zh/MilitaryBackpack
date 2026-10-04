@@ -1,17 +1,12 @@
 {
   "type": "militarybackpack:camouflage_backpack",
-  "backpack": {
-    "item": "sophisticatedbackpacks:netherite_backpack"
-  },
+  "backpack": "sophisticatedbackpacks:netherite_backpack",
   "camouflage": "nether",
-  "camouflage_ingredient": {
-    "tag": "militarybackpack:nether_camouflage_ingredients"
-  },
+  "camouflage_ingredient": "#militarybackpack:nether_camouflage_ingredients",
   "result": {
     "components": {
       "militarybackpack:camouflage": "NETHER"
     },
-    "count": 1,
     "id": "sophisticatedbackpacks:netherite_backpack"
   }
 }

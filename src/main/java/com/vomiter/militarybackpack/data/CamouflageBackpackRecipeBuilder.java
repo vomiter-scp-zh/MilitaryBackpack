@@ -6,7 +6,6 @@ import net.minecraft.advancements.Criterion;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -19,15 +18,15 @@ public class CamouflageBackpackRecipeBuilder implements RecipeBuilder {
     private final ItemStackTemplate result;
 
     private CamouflageBackpackRecipeBuilder(Camouflage camouflage,
-            Ingredient camouflageIngredient, Ingredient backpackIngredient, ItemStack result) {
+            Ingredient camouflageIngredient, Ingredient backpackIngredient, ItemStackTemplate result) {
         this.camouflage = camouflage;
         this.camouflageIngredient = camouflageIngredient;
         this.backpackIngredient = backpackIngredient;
-        this.result = ItemStackTemplate.fromNonEmptyStack(result);
+        this.result = result;
     }
 
     public static CamouflageBackpackRecipeBuilder camouflageBackpack(Camouflage camouflage,
-            Ingredient camouflageIngredient, Ingredient backpackIngredient, ItemStack result) {
+            Ingredient camouflageIngredient, Ingredient backpackIngredient, ItemStackTemplate result) {
         return new CamouflageBackpackRecipeBuilder(
                 camouflage, camouflageIngredient, backpackIngredient, result);
     }

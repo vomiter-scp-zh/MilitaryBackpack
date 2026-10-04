@@ -1,17 +1,12 @@
 {
   "type": "militarybackpack:camouflage_backpack",
-  "backpack": {
-    "item": "sophisticatedbackpacks:copper_backpack"
-  },
+  "backpack": "sophisticatedbackpacks:copper_backpack",
   "camouflage": "gravel",
-  "camouflage_ingredient": {
-    "tag": "militarybackpack:gravel_camouflage_ingredients"
-  },
+  "camouflage_ingredient": "#militarybackpack:gravel_camouflage_ingredients",
   "result": {
     "components": {
       "militarybackpack:camouflage": "GRAVEL"
     },
-    "count": 1,
     "id": "sophisticatedbackpacks:copper_backpack"
   }
 }

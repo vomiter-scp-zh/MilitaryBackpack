@@ -1,17 +1,12 @@
 {
   "type": "militarybackpack:camouflage_backpack",
-  "backpack": {
-    "item": "sophisticatedbackpacks:netherite_backpack"
-  },
+  "backpack": "sophisticatedbackpacks:netherite_backpack",
   "camouflage": "gravel",
-  "camouflage_ingredient": {
-    "tag": "militarybackpack:gravel_camouflage_ingredients"
-  },
+  "camouflage_ingredient": "#militarybackpack:gravel_camouflage_ingredients",
   "result": {
     "components": {
       "militarybackpack:camouflage": "GRAVEL"
     },
-    "count": 1,
     "id": "sophisticatedbackpacks:netherite_backpack"
   }
 }
