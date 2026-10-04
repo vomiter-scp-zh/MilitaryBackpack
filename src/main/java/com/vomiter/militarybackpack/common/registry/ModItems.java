@@ -4,6 +4,8 @@ import com.vomiter.militarybackpack.MilitaryBackpack;
 import com.vomiter.militarybackpack.common.camouflage.Camouflage;
 import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeItem;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -27,14 +29,14 @@ public class ModItems {
         for (Camouflage camouflage : Camouflage.values()) {
             CAMOUFLAGES.put(
                     camouflage,
-                    ITEMS.register(camouflage.name().toLowerCase(Locale.ROOT) + "_camouflage", () -> new Item(new Item.Properties()))
+                    ITEMS.register(camouflage.name().toLowerCase(Locale.ROOT) + "_camouflage", id -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))))
                     );
         }
     }
 
     public static final DeferredHolder<Item, Item> AMMO_RELOAD_UPGRADE
         = ITEMS.register(
-        "ammo_reload_upgrade", () -> {
+        "ammo_reload_upgrade", id -> {
             ModConfigSpec.IntValue var10002 = Config.SERVER.advancedRefillUpgrade.filterSlots;
             Objects.requireNonNull(var10002);
             return new AmmoUpgradeItem(
@@ -49,7 +51,7 @@ public class ModItems {
                         return Integer.MAX_VALUE;
                     }
                 },
-                new Item.Properties(),
+                new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)),
                 var10002::get);
 
         }
