@@ -17,10 +17,7 @@
     "stonecutter.StonecutterSlotMixin"
   ],
   "client": [
-    "BackpackBackedModelAccessor",
     "BackpackBlockStateModelMixin",
-    "BackpackBlockEntityRendererMixin",
-    "BackpackDynamicModelLoaderAccessor",
     "BackpackBlockModelMixin",
     "BackpackItemModelMixin"
   ],

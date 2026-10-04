@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "militarybackpack:item/ammo_reload_upgrade"
+  }
+}
