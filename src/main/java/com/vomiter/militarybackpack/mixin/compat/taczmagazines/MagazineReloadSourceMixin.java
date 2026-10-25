@@ -15,53 +15,163 @@ import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(value = MagazineReloadSource.class, remap = false)
 public class MagazineReloadSourceMixin {
-    @WrapMethod(method = "hasUsableMagazine")
-    private static boolean militarybackpack$hasMagazine(IItemHandler inventory, ItemStack gun,
-                                                        Operation<Boolean> original) {
-        if (original.call(inventory, gun)) return true;
+    @WrapMethod(
+            method = "hasUsableMagazine("
+                    + "Lnet/minecraftforge/items/IItemHandler;"
+                    + "Lnet/minecraft/world/item/ItemStack;"
+                    + ")Z"
+    )
+    private static boolean militarybackpack$hasMagazine(
+            IItemHandler inventory,
+            ItemStack gun,
+            Operation<Boolean> original
+    ) {
+        if (original.call(inventory, gun)) {
+            return true;
+        }
+
+        if (inventory instanceof BackpackMagazineInventory) {
+            return false;
+        }
+
         Player player = AmmoUpgradeWrapper.playerThreadLocal.get();
-        return !(inventory instanceof BackpackMagazineInventory) && player != null
-                && original.call(new BackpackMagazineInventory(player), gun);
+        return player != null
+                && original.call(
+                new BackpackMagazineInventory(player),
+                gun
+        );
     }
 
-    @WrapMethod(method = "extract")
-    private static ItemStack militarybackpack$extract(IItemHandler inventory, ItemStack gun, int selectedSlot,
-                                                     Operation<ItemStack> original) {
-        if (inventory instanceof BackpackMagazineInventory) return original.call(inventory, gun, selectedSlot);
+    @WrapMethod(
+            method = "extract("
+                    + "Lnet/minecraftforge/items/IItemHandler;"
+                    + "Lnet/minecraft/world/item/ItemStack;"
+                    + "II)Lnet/minecraft/world/item/ItemStack;"
+    )
+    private static ItemStack militarybackpack$extract(
+            IItemHandler inventory,
+            ItemStack gun,
+            int selectedSlot,
+            int minAmmo,
+            Operation<ItemStack> original
+    ) {
+        if (inventory instanceof BackpackMagazineInventory) {
+            return original.call(inventory, gun, selectedSlot, minAmmo);
+        }
+
         Player player = AmmoUpgradeWrapper.playerThreadLocal.get();
-        if (player == null || player.level().isClientSide) return original.call(inventory, gun, selectedSlot);
-        BackpackMagazineInventory backpacks = new BackpackMagazineInventory(player);
-        if (gun.hasTag() && gun.getTag().hasUUID(TACZMagazinesCompat.SELECTED_BACKPACK)) {
-            int slot = backpacks.findSlot(gun.getTag().getUUID(TACZMagazinesCompat.SELECTED_BACKPACK), selectedSlot);
+        if (player == null || player.level().isClientSide) {
+            return original.call(inventory, gun, selectedSlot, minAmmo);
+        }
+
+        BackpackMagazineInventory backpacks =
+                new BackpackMagazineInventory(player);
+
+        if (gun.hasTag()
+                && gun.getTag().hasUUID(TACZMagazinesCompat.SELECTED_BACKPACK)) {
+            int backpackSlot = backpacks.findSlot(
+                    gun.getTag().getUUID(
+                            TACZMagazinesCompat.SELECTED_BACKPACK
+                    ),
+                    selectedSlot
+            );
+
             gun.getTag().remove(TACZMagazinesCompat.SELECTED_BACKPACK);
-            if (slot >= 0 && !TACZMagazinesCompat.peekMagazine(backpacks.getStackInSlot(slot), gun).isEmpty()) {
-                ItemStack selected = original.call(backpacks, gun, slot);
-                if (!selected.isEmpty()) return selected;
+
+            // A selector pick is authoritative. Do not fall back to another
+            // magazine or reinterpret this as a player-inventory slot.
+            if (backpackSlot < 0) {
+                return ItemStack.EMPTY;
             }
-            // A backpack slot must never accidentally select the same numbered player slot.
-            selectedSlot = -1;
+
+            // Upstream validates the selected magazine/ammo box itself.
+            // Explicit selection intentionally ignores minAmmo upstream.
+            return original.call(
+                    backpacks,
+                    gun,
+                    backpackSlot,
+                    minAmmo
+            );
         }
+
+        // A manually selected player slot must remain a player slot.
+        // Do not expose appended backpack indexes to this branch.
+        if (selectedSlot >= 0) {
+            return original.call(
+                    inventory,
+                    gun,
+                    selectedSlot,
+                    minAmmo
+            );
+        }
+
         if (inventory instanceof IItemHandlerModifiable playerInventory) {
-            // Include both sources in the upstream ranking. Otherwise an ejected partial
-            // magazine in the player inventory would always hide full backpack magazines.
-            return original.call(new CombinedInvWrapper(playerInventory, backpacks), gun, selectedSlot);
+            // Rank both sources together using upstream's direct/boxed
+            // preference and highest-ammo selection.
+            return original.call(
+                    new CombinedInvWrapper(playerInventory, backpacks),
+                    gun,
+                    -1,
+                    minAmmo
+            );
         }
-        ItemStack result = original.call(inventory, gun, selectedSlot);
-        return result.isEmpty() ? original.call(backpacks, gun, -1) : result;
+
+        // Preserve support for non-modifiable handlers. These cannot be
+        // combined with CombinedInvWrapper, so this branch uses fallback.
+        ItemStack result = original.call(
+                inventory,
+                gun,
+                -1,
+                minAmmo
+        );
+
+        return result.isEmpty()
+                ? original.call(backpacks, gun, -1, minAmmo)
+                : result;
     }
 
-    @WrapMethod(method = "createCreativeReloadMagazine")
-    private static ItemStack militarybackpack$creativeMagazine(IItemHandler inventory, ItemStack gun,
-                                                               int selectedSlot, Operation<ItemStack> original) {
-        Player player = AmmoUpgradeWrapper.playerThreadLocal.get();
-        if (!(inventory instanceof BackpackMagazineInventory) && player != null
-                && gun.hasTag() && gun.getTag().hasUUID(TACZMagazinesCompat.SELECTED_BACKPACK)) {
-            BackpackMagazineInventory backpacks = new BackpackMagazineInventory(player);
-            int slot = backpacks.findSlot(gun.getTag().getUUID(TACZMagazinesCompat.SELECTED_BACKPACK), selectedSlot);
-            gun.getTag().remove(TACZMagazinesCompat.SELECTED_BACKPACK);
-            if (slot >= 0) return original.call(backpacks, gun, slot);
-            selectedSlot = -1;
+    @WrapMethod(
+            method = "createCreativeReloadMagazine("
+                    + "Lnet/minecraftforge/items/IItemHandler;"
+                    + "Lnet/minecraft/world/item/ItemStack;"
+                    + "I)Lnet/minecraft/world/item/ItemStack;"
+    )
+    private static ItemStack militarybackpack$creativeMagazine(
+            IItemHandler inventory,
+            ItemStack gun,
+            int selectedSlot,
+            Operation<ItemStack> original
+    ) {
+        if (inventory instanceof BackpackMagazineInventory) {
+            return original.call(inventory, gun, selectedSlot);
         }
+
+        Player player = AmmoUpgradeWrapper.playerThreadLocal.get();
+        if (player == null || player.level().isClientSide) {
+            return original.call(inventory, gun, selectedSlot);
+        }
+
+        if (gun.hasTag()
+                && gun.getTag().hasUUID(TACZMagazinesCompat.SELECTED_BACKPACK)) {
+            BackpackMagazineInventory backpacks =
+                    new BackpackMagazineInventory(player);
+
+            int backpackSlot = backpacks.findSlot(
+                    gun.getTag().getUUID(
+                            TACZMagazinesCompat.SELECTED_BACKPACK
+                    ),
+                    selectedSlot
+            );
+
+            gun.getTag().remove(TACZMagazinesCompat.SELECTED_BACKPACK);
+
+            if (backpackSlot < 0) {
+                return ItemStack.EMPTY;
+            }
+
+            return original.call(backpacks, gun, backpackSlot);
+        }
+
         return original.call(inventory, gun, selectedSlot);
     }
 }

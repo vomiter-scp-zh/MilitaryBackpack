@@ -3,9 +3,13 @@ package com.vomiter.militarybackpack.mixin.compat.taczmagazines;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.raiiiden.taczmagazines.capability.GunMagazineProvider;
 import com.raiiiden.taczmagazines.client.ClientReloadKeyHandler;
+import com.raiiiden.taczmagazines.item.MagazineItem;
 import com.raiiiden.taczmagazines.item.MagazineReloadSource;
+import com.raiiiden.taczmagazines.magazine.SplitReloadGuns;
 import com.raiiiden.taczmagazines.network.SelectMagazinePacket;
+import com.tacz.guns.api.item.IGun;
 import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeWrapper;
 import com.vomiter.militarybackpack.compat.taczmagazines.BackpackMagazineInventory;
 import com.vomiter.militarybackpack.compat.taczmagazines.BackpackMagazineSelection;
@@ -14,64 +18,177 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.CombinedInvWrapper;
+import net.minecraftforge.items.wrapper.InvWrapper;
+import net.minecraftforge.network.simple.SimpleChannel;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = ClientReloadKeyHandler.class, remap = false)
 public class ClientReloadKeyHandlerMixin {
-    @Shadow
-    private static int resolveExtLevel(ItemStack magazine) {
-        throw new UnsupportedOperationException("Implemented by TaCZMagazines");
-    }
-
-    @WrapMethod(method = "onReloadKeyPressed")
-    private static boolean militarybackpack$requestSync(Operation<Boolean> original) {
+    @WrapMethod(method = "onReloadKeyPressed()Z")
+    private static boolean militarybackpack$requestSync(
+            Operation<Boolean> original
+    ) {
         var player = Minecraft.getInstance().player;
-        if (player != null) AmmoUpgradeWrapper.requestBackpackSync(player);
+        if (player != null) {
+            AmmoUpgradeWrapper.requestBackpackSync(player);
+        }
         return original.call();
     }
 
-    @WrapOperation(method = "onReloadKeyReleased", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Inventory;getItem(I)Lnet/minecraft/world/item/ItemStack;",
-            remap = true))
-    private static ItemStack militarybackpack$selectedPreview(Inventory inventory, int slot,
-                                                              Operation<ItemStack> original) {
+    @WrapOperation(
+            method = "onReloadKeyReleased()V",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/entity/player/Inventory;"
+                            + "getItem(I)Lnet/minecraft/world/item/ItemStack;",
+                    remap = true
+            )
+    )
+    private static ItemStack militarybackpack$selectedPreview(
+            Inventory inventory,
+            int slot,
+            Operation<ItemStack> original
+    ) {
         var entry = TACZMagazineSelector.get(slot);
-        return entry == null ? original.call(inventory, slot) : entry.preview();
+        return entry == null
+                ? original.call(inventory, slot)
+                : entry.preview().copy();
     }
 
-    @WrapOperation(method = "onReloadKeyReleased", at = @At(value = "INVOKE",
-            target = "Lnet/minecraftforge/network/simple/SimpleChannel;sendToServer(Ljava/lang/Object;)V"))
-    private static void militarybackpack$sendSelection(SimpleChannel channel, Object message,
-                                                        Operation<Void> original) {
-        if (message instanceof SelectMagazinePacket && message instanceof BackpackMagazineSelection selection) {
-            var entry = TACZMagazineSelector.get(selection.militarybackpack$getSlot());
-            if (entry != null) {
-                SelectMagazinePacket packet = new SelectMagazinePacket(entry.source().slot());
-                ((BackpackMagazineSelection) (Object) packet).militarybackpack$setBackpackId(entry.source().backpackId());
-                message = packet;
+    @WrapOperation(
+            method = "onReloadKeyReleased()V",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraftforge/network/simple/SimpleChannel;"
+                            + "sendToServer(Ljava/lang/Object;)V"
+            )
+    )
+    private static void militarybackpack$sendSelection(
+            SimpleChannel channel,
+            Object message,
+            Operation<Void> original
+    ) {
+        if (message instanceof SelectMagazinePacket
+                && message instanceof BackpackMagazineSelection selection) {
+            int selectedSlot = selection.militarybackpack$getSlot();
+
+            // -1 is an automatic reload, not a selector entry.
+            if (selectedSlot >= 0) {
+                var entry = TACZMagazineSelector.get(selectedSlot);
+                if (entry != null) {
+                    SelectMagazinePacket packet =
+                            new SelectMagazinePacket(entry.source().slot());
+
+                    ((BackpackMagazineSelection) (Object) packet)
+                            .militarybackpack$setBackpackId(
+                                    entry.source().backpackId()
+                            );
+
+                    message = packet;
+                }
             }
         }
+
         original.call(channel, message);
     }
 
-    @WrapMethod(method = "resolveFirstCompatibleExtLevel")
-    private static int militarybackpack$automaticExtLevel(ItemStack gun, Inventory inventory,
-                                                          Operation<Integer> original) {
+    @Inject(
+            method = "firstCompatibleMagazine("
+                    + "Lnet/minecraft/world/item/ItemStack;"
+                    + "Lnet/minecraft/world/entity/player/Inventory;"
+                    + ")Lnet/minecraft/world/item/ItemStack;",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private static void militarybackpack$automaticMagazine(
+            ItemStack gun,
+            Inventory inventory,
+            CallbackInfoReturnable<ItemStack> cir
+    ) {
         AmmoUpgradeWrapper.requestBackpackSync(inventory.player);
-        BackpackMagazineInventory backpacks = new BackpackMagazineInventory(inventory.player);
-        ItemStack magazine = inventory.player.getCapability(ForgeCapabilities.ITEM_HANDLER).map(handler -> {
-            ItemStackHandler previewInventory = new ItemStackHandler(handler.getSlots());
-            for (int slot = 0; slot < handler.getSlots(); slot++) {
-                previewInventory.setStackInSlot(slot, handler.getStackInSlot(slot).copy());
-            }
-            // Run upstream ranking on copies, so the animation matches the server's choice.
-            return MagazineReloadSource.extract(new CombinedInvWrapper(previewInventory, backpacks), gun, -1);
-        }).orElse(ItemStack.EMPTY);
-        return magazine.isEmpty() ? original.call(gun, inventory) : resolveExtLevel(magazine);
+
+        IItemHandler playerInventory = inventory.player
+                .getCapability(ForgeCapabilities.ITEM_HANDLER)
+                .orElse(new InvWrapper(inventory));
+
+        ItemStackHandler playerPreview =
+                militarybackpack$copyInventory(playerInventory);
+
+        ItemStackHandler backpackPreview =
+                militarybackpack$copyInventory(
+                        new BackpackMagazineInventory(inventory.player)
+                );
+
+        CombinedInvWrapper previewInventory =
+                new CombinedInvWrapper(playerPreview, backpackPreview);
+
+        int minAmmo = militarybackpack$getPreviewMinAmmo(gun);
+
+        // Extract only from copies. Return the whole magazine so upstream
+        // freezeMagazine also receives its ammo count and reload-device data.
+        cir.setReturnValue(MagazineReloadSource.extract(
+                previewInventory,
+                gun.copy(),
+                -1,
+                minAmmo
+        ));
+    }
+
+    @Unique
+    private static ItemStackHandler militarybackpack$copyInventory(
+            IItemHandler inventory
+    ) {
+        ItemStackHandler copy = new ItemStackHandler(inventory.getSlots());
+
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            copy.setStackInSlot(
+                    slot,
+                    inventory.getStackInSlot(slot).copy()
+            );
+        }
+
+        return copy;
+    }
+
+    @Unique
+    private static int militarybackpack$getPreviewMinAmmo(ItemStack gun) {
+        // Clips/speed loaders top up or replace the gun's rounds through
+        // a separate upstream path, rather than ordinary magazine swapping.
+        if (SplitReloadGuns.managed(gun)) {
+            return 0;
+        }
+
+        if (!(gun.getItem() instanceof IGun gunItem)) {
+            return 0;
+        }
+
+        return gun.getCapability(GunMagazineProvider.GUN_MAGAZINE)
+                .map(capability -> {
+                    if (!capability.hasMagazine()) {
+                        return 0;
+                    }
+
+                    ItemStack stored = capability.getStoredMagazine().copy();
+                    if (!(stored.getItem() instanceof MagazineItem magazineItem)) {
+                        return 0;
+                    }
+
+                    // Mirror the server's update of the ejected magazine,
+                    // including MagazineItem's ammo-count normalization.
+                    magazineItem.setAmmoCount(
+                            stored,
+                            gunItem.getCurrentAmmoCount(gun)
+                    );
+
+                    return magazineItem.getAmmoCount(stored);
+                })
+                .orElse(0);
     }
 }
