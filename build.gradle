@@ -48,7 +48,7 @@ dependencies {
     implementation "curse.maven:jei-238222:8857687"
 
     implementation "curse.maven:irons-lib-1492763:8973642"
-    implementation "curse.maven:irons-artifice-1650193:8974634"
+    implementation "curse.maven:irons-artifice-1650193:9618954"
 }
 
 // Example configuration to allow publishing using the maven-publish plugin
