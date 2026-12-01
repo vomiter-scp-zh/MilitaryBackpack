@@ -56,7 +56,7 @@ public class ReloadHelperMixin {
     @WrapMethod(method = "countSpecificBullets", remap = false)
     private static int mbp$countBullets(Player player, String activeBulletId, Operation<Integer> original){
         int og = original.call(player, activeBulletId);
-
+        AmmoUpgradeWrapper.requestBackpackSync(player);
         return og + AmmoUpgradeWrapper.processBackpackAmmo(player, Integer.MAX_VALUE, true, stack -> {
             if ("normal".equals(activeBulletId)){
                 return isNormalBullet(stack);
@@ -118,10 +118,6 @@ public class ReloadHelperMixin {
                 return 0;
             }));
             gunStack.set(ModDataComponents.LOADED_SPELLS.get(), existingChamber.withAdded(consumedEntries));
-
-
         }
-
-
     }
 }
