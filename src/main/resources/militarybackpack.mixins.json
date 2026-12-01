@@ -9,6 +9,7 @@
     "BackpackItemMixin",
     "compat.ItemStackMixin",
     "compat.irons.GunPlayManagerMixin",
+    "compat.irons.spellbullet.ReloadHelperMixin",
     "compat.scg.GunMixin",
     "compat.scg.ItemStackSCGMixin",
     "compat.scg.ReloadTrackerAccessor",

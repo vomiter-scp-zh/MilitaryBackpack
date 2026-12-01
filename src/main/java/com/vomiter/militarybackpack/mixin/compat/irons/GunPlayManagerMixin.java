@@ -2,6 +2,7 @@ package com.vomiter.militarybackpack.mixin.compat.irons;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeWrapper;
+import com.vomiter.militarybackpack.compat.IronCompat;
 import io.redspace.irons_artifice.item.GunplayManager;
 import io.redspace.irons_artifice.utils.IronsArtificeTags;
 import net.minecraft.world.entity.player.Player;
@@ -17,11 +18,11 @@ public class GunPlayManagerMixin {
     private static void mbp$count(Player player, CallbackInfoReturnable<Integer> cir){
         AmmoUpgradeWrapper.requestBackpackSync(player);
         int originalResult = cir.getReturnValue();
-        cir.setReturnValue(originalResult + AmmoUpgradeWrapper.processBackpackAmmo(player, Integer.MAX_VALUE, true, stack -> stack.is(IronsArtificeTags.AMMO)));
+        cir.setReturnValue(originalResult + AmmoUpgradeWrapper.processBackpackAmmo(player, Integer.MAX_VALUE, true, IronCompat::isCompatible));
     }
 
     @Inject(method = "consumeBullets", at = @At("RETURN"))
     private static void mbp$consume(Player player, int amount, CallbackInfo ci, @Local(name = "remaining") int remaining){
-        AmmoUpgradeWrapper.processBackpackAmmo(player, remaining, false, stack -> stack.is(IronsArtificeTags.AMMO));
+        AmmoUpgradeWrapper.processBackpackAmmo(player, remaining, IronCompat::isCompatible, (ammoStack, requestedAmount) -> IronCompat.consumeAmmo(ammoStack, requestedAmount, false));
     }
 }

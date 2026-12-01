@@ -49,6 +49,13 @@ dependencies {
 
     implementation "curse.maven:irons-lib-1492763:8973642"
     implementation "curse.maven:irons-artifice-1650193:9618954"
+
+
+    compileOnly "curse.maven:irons-arms-n-artifice-spellbullet-1782099:9754693"
+    runtimeOnly "curse.maven:irons-arms-n-artifice-spellbullet-1782099:9754693"
+    compileOnly "curse.maven:irons-spells-n-spellbooks-855414:9702219"
+    runtimeOnly "curse.maven:irons-spells-n-spellbooks-855414:9702219"
+    runtimeOnly "curse.maven:playeranimator-658587:7389814"
 }
 
 // Example configuration to allow publishing using the maven-publish plugin
