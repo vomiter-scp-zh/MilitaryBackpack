@@ -56,6 +56,10 @@ dependencies {
     compileOnly "curse.maven:irons-spells-n-spellbooks-855414:9702219"
     runtimeOnly "curse.maven:irons-spells-n-spellbooks-855414:9702219"
     runtimeOnly "curse.maven:playeranimator-658587:7389814"
+
+    compileOnly "curse.maven:mrcrayfishs-gun-mod-unofficial-945471:9915131"
+    runtimeOnly "curse.maven:mrcrayfishs-gun-mod-unofficial-945471:9915131"
+
 }
 
 // Example configuration to allow publishing using the maven-publish plugin
