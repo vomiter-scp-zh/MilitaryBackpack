@@ -98,18 +98,20 @@ dependencies {
     annotationProcessor("org.spongepowered:mixin:${mixin_version}:processor")
     implementation fg.deobf("curse.maven:sophisticated-core-618298:8705513")
     implementation fg.deobf("curse.maven:sophisticated-backpacks-422301:8687830")
-    implementation fg.deobf("curse.maven:vics-point-blank-961053:7664533")
+    compileOnly fg.deobf("curse.maven:vics-point-blank-961053:7664533")
     implementation fg.deobf("curse.maven:geckolib-388172:8285794")
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
     implementation fg.deobf("curse.maven:kotlin-for-forge-351264:7291067")
     //implementation fg.deobf("curse.maven:superb-warfare-1218165:8689629")
     implementation fg.deobf("curse.maven:just-enough-guns-820727:8552239")
     implementation fg.deobf("curse.maven:framework-549225:7573740")
-    implementation fg.deobf("curse.maven:scorched-guns-802940:7232063")
+    compileOnly fg.deobf("curse.maven:scorched-guns-802940:7232063")
     implementation fg.deobf("curse.maven:curios-309927:6418456")
     implementation fg.deobf("curse.maven:travelers-backpack-321117:8762800")
     compileOnly fg.deobf("curse.maven:tacz-magazines-1504588:9272213")
 //    runtimeOnly fg.deobf("curse.maven:tacz-magazines-1504588:9272213")
+    compileOnly fg.deobf("curse.maven:mrcrayfishs-gun-mod-unofficial-945471:8399743")
+    runtimeOnly fg.deobf("curse.maven:mrcrayfishs-gun-mod-unofficial-945471:8399743")
 
 }
 
