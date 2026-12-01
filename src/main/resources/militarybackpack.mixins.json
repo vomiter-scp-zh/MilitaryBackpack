@@ -11,6 +11,8 @@
     "compat.irons.GunPlayManagerMixin",
     "compat.irons.spellbullet.ActiveSpellBulletManagerMixin",
     "compat.irons.spellbullet.ReloadHelperMixin",
+    "compat.mcg.GunMixin",
+    "compat.mcg.ReloadTrackerMixin",
     "compat.scg.GunMixin",
     "compat.scg.ItemStackSCGMixin",
     "compat.scg.ReloadTrackerAccessor",
@@ -32,9 +34,9 @@
     "BackpackDynamicModelLoaderAccessor",
     "BackpackDynamicModelMixin",
     "BackpackOverrideMixin",
+    "compat.irons.spellbullet.ISBClientEventMixin",
     "compat.tacz.GunHudOverlayMixin",
-    "compat.tacz.LocalPlayerShootMixin",
-    "compat.irons.spellbullet.ISBClientEventMixin"
+    "compat.tacz.LocalPlayerShootMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -42,7 +42,7 @@ dependencies {
     //implementation "curse.maven:just-enough-guns-for-neoforge-1376657:8580758"
     runtimeOnly "curse.maven:framework-549225:7530361"
     compileOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
-    runtimeOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
+    //runtimeOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
 
     implementation "curse.maven:curios-309927:6529130"
     implementation "curse.maven:jei-238222:8857687"
