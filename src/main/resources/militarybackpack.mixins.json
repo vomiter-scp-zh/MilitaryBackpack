@@ -25,7 +25,14 @@
     "compat.vic.GunItemMixin",
     "stonecutter.StonecutterMixin",
     "stonecutter.StonecutterResultMixin",
-    "stonecutter.StonecutterSlotMixin"
+    "stonecutter.StonecutterSlotMixin",
+    "compat.taczmagazines.AbstractGunItemMixin",
+    "compat.taczmagazines.BulletTransferPacketAccessor",
+    "compat.taczmagazines.MagazineItemMixin",
+    "compat.taczmagazines.MagazineReloadSourceMixin",
+    "compat.taczmagazines.ModernKineticGunScriptAPIMixin",
+    "compat.taczmagazines.SelectMagazinePacketMixin",
+    "compat.tacz_no_magazine.MagazineRemovalItemStackMixin"
   ],
   "client": [
     "BackpackBackedModelAccessor",
@@ -36,7 +43,10 @@
     "BackpackOverrideMixin",
     "compat.irons.spellbullet.ISBClientEventMixin",
     "compat.tacz.GunHudOverlayMixin",
-    "compat.tacz.LocalPlayerShootMixin"
+    "compat.tacz.LocalPlayerShootMixin",
+    "compat.taczmagazines.ClientReloadKeyHandlerMixin",
+    "compat.taczmagazines.MagazineSelectorOverlayMixin",
+    "compat.taczmagazines.MagazineLoadingHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

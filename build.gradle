@@ -31,8 +31,11 @@ dependencies {
     implementation "curse.maven:sophisticated-backpacks-422301:8845926"
     implementation "curse.maven:sophisticated-core-618298:8838842"
 
-    compileOnly "curse.maven:tacz-1-21-1-1353462:8547439"
-    runtimeOnly "curse.maven:tacz-1-21-1-1353462:8547439"
+    compileOnly "curse.maven:tacz-magazines-1504588:9484635"
+    runtimeOnly "curse.maven:tacz-magazines-1504588:9484635"
+
+    compileOnly "curse.maven:timeless-and-classics-zero-1028108:9623169"
+    runtimeOnly "curse.maven:timeless-and-classics-zero-1028108:9623169"
 
     compileOnly "curse.maven:vics-point-blank-961053:8855569"
     compileOnly "curse.maven:geckolib-388172:8893490"

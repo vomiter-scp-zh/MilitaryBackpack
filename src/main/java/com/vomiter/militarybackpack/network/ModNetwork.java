@@ -1,6 +1,7 @@
 package com.vomiter.militarybackpack.network;
 
 import com.vomiter.militarybackpack.MilitaryBackpack;
+import com.vomiter.militarybackpack.compat.taczmagazines.MagazineMenuSlots;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -156,7 +157,7 @@ public class ModNetwork {
         public static void handle(MenuMagazineTransferPacket packet, final IPayloadContext context) {
             var player = context.player();
             if (player instanceof ServerPlayer serverPlayer && ModList.get().isLoaded("taczmagazines")) {
-                //MagazineMenuSlots.transfer(serverPlayer, packet.containerId, packet.slot, packet.unload);
+                MagazineMenuSlots.transfer(serverPlayer, packet.containerId, packet.slot, packet.unload);
             }
         }
 
