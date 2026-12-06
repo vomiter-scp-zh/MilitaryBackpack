@@ -11,5 +11,11 @@
   "item.militarybackpack.ammo_reload_upgrade.tooltip": "讓支援的武器使用此背包內的相容彈藥\n可用篩選器限制能夠使用的彈藥",
 
   "gui.militarybackpack.upgrade.custom_filter": "彈藥篩選器",
-  "gui.militarybackpack.upgrade.custom_filter.tooltip": "彈藥裝填升級設定"
+  "gui.militarybackpack.upgrade.custom_filter.tooltip": "彈藥裝填升級設定",
+
+  "militarybackpack.notice.elmo.title": "精妙戰術背包 - Scorched Guns 相容性提醒",
+  "militarybackpack.notice.elmo.detected": "偵測到目前載入的是 ELMO 移植版 Scorched Guns。Sophisticated Tactical Backpack 的背包換彈功能是依據 sadeast 的移植版，目前該功能無法用於 ELMO 移植版。",
+  "militarybackpack.notice.elmo.reason": "由於兩個移植版使用相同的命名空間，難以在同一個專案中同時維護兩者的相容性。",
+  "militarybackpack.notice.elmo.addon": "未來將提供專門支援 ELMO 移植版的 addon。你可以繼續遊戲；確認後不會再次顯示此提醒。",
+  "militarybackpack.notice.elmo.acknowledge": "我知道了"
 }

@@ -30,6 +30,7 @@ public class MilitaryBackpack {
     public MilitaryBackpack(ModContainer mod, IEventBus modEventBus) {
         modEventBus.addListener(this::commonSetup);
         mod.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        mod.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         modEventBus.addListener(ModDataGenerator::generateData);
         ModRecipeSerializers.SERIALIZERS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);

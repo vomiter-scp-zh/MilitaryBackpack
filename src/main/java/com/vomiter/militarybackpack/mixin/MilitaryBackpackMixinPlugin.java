@@ -1,5 +1,6 @@
 package com.vomiter.militarybackpack.mixin;
 
+import com.vomiter.militarybackpack.compat.ScorchedGunsPort;
 import net.neoforged.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -16,6 +17,10 @@ public final class MilitaryBackpackMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith("com.vomiter.militarybackpack.mixin.compat.scg.")) {
+            return LoadingModList.get().getModFileById("scguns") != null
+                    && !ScorchedGunsPort.isElmoPort();
+        }
         if (mixinClassName.contains(".compat.")){
             if (mixinClassName.contains(".compat.taczmagazines.") && LoadingModList.get().getModFileById("taczmagazines") == null){
                 return false;

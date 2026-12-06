@@ -10,5 +10,11 @@
   "item.militarybackpack.ammo_reload_upgrade.tooltip": "Allows supported weapons to use compatible ammunition stored in this backpack\nUse the filter to restrict which ammunition can be used",
 
   "gui.militarybackpack.upgrade.custom_filter": "Ammo Filter",
-  "gui.militarybackpack.upgrade.custom_filter.tooltip": "Ammo Reload Upgrade Settings"
+  "gui.militarybackpack.upgrade.custom_filter.tooltip": "Ammo Reload Upgrade Settings",
+
+  "militarybackpack.notice.elmo.title": "Sophisticated Tactical Backpacks - Scorched Guns Compatibility Notice",
+  "militarybackpack.notice.elmo.detected": "ELMO's port of Scorched Guns was detected. Sophisticated Tactical Backpack's backpack reloading feature is built against sadeast's port and it is currently unavailable for ELMO's port.",
+  "militarybackpack.notice.elmo.reason": "Due to both ports using the same namespace, it's hard to maintain compatibility for both mods in one project.",
+  "militarybackpack.notice.elmo.addon": "A dedicated addon for ELMO's port will be provided in the future. You can continue playing; this notice will not appear again after you acknowledge it.",
+  "militarybackpack.notice.elmo.acknowledge": "I understand"
 }
