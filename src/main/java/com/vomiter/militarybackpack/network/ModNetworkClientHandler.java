@@ -12,12 +12,12 @@ public class ModNetworkClientHandler {
         assert Minecraft.getInstance().player != null;
         PlayerInventoryProvider.get().runOnBackpacks(
                 Minecraft.getInstance().player,
-                ((backpack, s, s1, i) -> {
-                    backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance()).ifPresent(
-                            IStorageWrapper::onContentsNbtUpdated
-                    );
-                    return true;
-        }));
+                ((backpack, s, s1, i) ->
+                        backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance())
+                        .map(iBackpackWrapper -> (iBackpackWrapper.getContentsUuid()
+                                .map(uuid -> uuid.equals(response.uuid()))
+                                .orElse(false)))
+                        .orElse(false)));
         if (ModList.get().isLoaded("taczmagazines")) TACZMagazineSelector.refresh();
     }
 
