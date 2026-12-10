@@ -49,7 +49,7 @@ public class ModNetwork {
 
         public static void handle(MBPSyncResponse pkt, final IPayloadContext ctx) {
             BackpackStorage.get().setBackpackContents(pkt.uuid, pkt.tag);
-            ModNetworkClientHandler.handleMBPSyncResponse();
+            ModNetworkClientHandler.handleMBPSyncResponse(pkt.uuid);
         }
 
         public static final CustomPacketPayload.Type<MBPSyncResponse> TYPE =
