@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraftforge.fml.ModList;
 import net.p3pp3rf1y.sophisticatedbackpacks.api.CapabilityBackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
-import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 
 public class ModNetworkClientHandler {
     static void handleMBPSyncResponse(ModNetwork.MBPSyncResponse response){
@@ -15,7 +14,15 @@ public class ModNetworkClientHandler {
                 ((backpack, s, s1, i) ->
                         backpack.getCapability(CapabilityBackpackWrapper.getCapabilityInstance())
                         .map(iBackpackWrapper -> (iBackpackWrapper.getContentsUuid()
-                                .map(uuid -> uuid.equals(response.uuid()))
+                                .map(
+                                        uuid -> {
+                                            if (uuid.equals(response.uuid())){
+                                                iBackpackWrapper.onContentsNbtUpdated();
+                                                return true;
+                                            }
+                                            return false;
+                                        }
+                                )
                                 .orElse(false)))
                         .orElse(false)));
         if (ModList.get().isLoaded("taczmagazines")) TACZMagazineSelector.refresh();
