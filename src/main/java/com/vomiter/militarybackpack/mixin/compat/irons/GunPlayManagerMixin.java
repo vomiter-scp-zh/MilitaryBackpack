@@ -18,7 +18,12 @@ public class GunPlayManagerMixin {
     private static void mbp$count(Player player, CallbackInfoReturnable<Integer> cir){
         AmmoUpgradeWrapper.requestBackpackSync(player);
         int originalResult = cir.getReturnValue();
-        cir.setReturnValue(originalResult + AmmoUpgradeWrapper.processBackpackAmmo(player, Integer.MAX_VALUE, true, IronCompat::isCompatible));
+        cir.setReturnValue(originalResult + AmmoUpgradeWrapper.processBackpackAmmo(
+                player,
+                Integer.MAX_VALUE,
+                IronCompat::isCompatible,
+                (ammoStack, requestedAmount) -> IronCompat.consumeAmmo(ammoStack, requestedAmount, true)
+        ));
     }
 
     @Inject(method = "consumeBullets", at = @At("RETURN"))
