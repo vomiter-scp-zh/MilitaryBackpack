@@ -1,5 +1,6 @@
 package com.vomiter.militarybackpack.compat;
 
+import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.item.IAmmo;
 import com.tacz.guns.api.item.IAmmoBox;
 import com.vomiter.militarybackpack.common.upgrade.AmmoUpgradeWrapper;
@@ -37,7 +38,12 @@ public class TACZCompat {
                     return Math.min(requestedAmount, ammoCount);
                 } else {
                     int taken = Math.min(requestedAmount, ammoCount);
-                    ammoBox.setAmmoCount(ammoStack, ammoCount - taken);
+                    int remaining = ammoCount - taken;
+                    ammoBox.setAmmoCount(ammoStack, remaining);
+                    if (taken > 0 && remaining == 0
+                            && !ammoBox.isCreative(ammoStack) && !ammoBox.isAllTypeCreative(ammoStack)) {
+                        ammoBox.setAmmoId(ammoStack, DefaultAssets.EMPTY_AMMO_ID);
+                    }
                     return taken;
                 }
 
