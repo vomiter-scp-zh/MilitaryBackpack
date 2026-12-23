@@ -14,16 +14,15 @@ import java.util.Optional;
 @Mixin(CrossbowItem.class)
 public class CrossbowMixin {
     @WrapOperation(method = "loadProjectile", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;split(I)Lnet/minecraft/world/item/ItemStack;"))
-    private static ItemStack militarybackpack$shrink(ItemStack instance, int p_41775_, Operation<ItemStack> original){
-        if ((Object)instance instanceof AmmoInBackpackItem backpackItem){
-            Optional.ofNullable(backpackItem.militarybackpack$getMark()).ifPresent(inv -> {
-                var item = inv.extractItem(instance, false);
-                original.call(item, p_41775_);
-                inv.insertItem(item, false);
-            });
+    private static ItemStack militarybackpack$shrink(ItemStack ammo, int amount, Operation<ItemStack> original){
+        if ((Object) ammo instanceof AmmoInBackpackItem markedAmmo && markedAmmo.militarybackpack$getMark() != null) {
+            var inventory = markedAmmo.militarybackpack$getMark();
+            ItemStack extracted = inventory.extractItem(ammo, false);
+            ItemStack projectile = original.call(extracted, amount);
+            inventory.insertItem(extracted, false);
+            return projectile;
         }
-        original.call(instance, p_41775_);
-        return instance;
+        return original.call(ammo, amount);
     }
 
 }
